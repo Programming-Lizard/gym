@@ -250,15 +250,15 @@ function bellChart(p,color='#ff5a1f'){ // normal-ish curve with you marked
     const t=q-.5;r=t*t;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*t/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)};
   const X=v=>pad+(v+3)/6*(Wd-2*pad),Y=v=>H-24-Math.exp(-v*v/2)*(H-44);
   let d='',fill='';for(let i=0;i<=120;i++){const v=-3+i*.05;d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(v).toFixed(1)}
-  const zz=Math.max(-3,Math.min(3,z(p)));
+  const has=p!=null,zz=has?Math.max(-3,Math.min(3,z(p))):-3;
   for(let i=0;i<=120;i++){const v=-3+i*.05;if(v>zz)break;fill+=(fill?'L':'M')+X(v).toFixed(1)+','+Y(v).toFixed(1)}
   fill+=`L${X(zz)},${Y(zz)}L${X(zz)},${H-24}L${X(-3)},${H-24}Z`;
   return `<svg class="chart" viewBox="0 0 ${Wd} ${H}">
    <defs><linearGradient id="bf" x1="0" x2="1"><stop offset="0" stop-color="${color}" stop-opacity=".05"/><stop offset="1" stop-color="${color}" stop-opacity=".45"/></linearGradient></defs>
-   <path d="${fill}" fill="url(#bf)"/><path d="${d}" fill="none" stroke="rgba(243,239,230,.35)" stroke-width="1.5"/>
-   <line x1="${X(zz)}" x2="${X(zz)}" y1="${Y(zz)-8}" y2="${H-24}" stroke="${color}" stroke-width="2.5"/>
+   ${has?`<path d="${fill}" fill="url(#bf)"/>`:''}<path d="${d}" fill="none" stroke="rgba(243,239,230,.35)" stroke-width="1.5"/>
+   ${has?`<line x1="${X(zz)}" x2="${X(zz)}" y1="${Y(zz)-8}" y2="${H-24}" stroke="${color}" stroke-width="2.5"/>
    <circle cx="${X(zz)}" cy="${Y(zz)}" r="6" fill="${color}" stroke="#0b0a09" stroke-width="2"/>
-   <text x="${Math.min(Wd-60,Math.max(60,X(zz)))}" y="${Math.max(14,Y(zz)-16)}" text-anchor="middle" fill="#f3efe6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600">YOU · ${ord(p)}</text>
+   <text x="${Math.min(Wd-60,Math.max(60,X(zz)))}" y="${Math.max(14,Y(zz)-16)}" text-anchor="middle" fill="#f3efe6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600">YOU · ${ord(p)}</text>`:`<text x="${Wd-14}" y="40" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="12">log it to see where you land</text>`}
    ${[['weaker',-2.4],['average',0],['stronger',2.4]].map(([t,v])=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${t}</text>`).join('')}
   </svg>`}
 function radar(gs){const C=150,R=105,n=GROUPS.length;
@@ -461,13 +461,29 @@ function badges(b,bw,logs){const s=k=>b[k]?(LIFTS[k][2]==='bw'?b[k].s:b[k].s):0,
    ['📅','Consistent','Log in 4 different weeks',weeks.size>=4],
   ]}
 
+const CORE=['bench-press','squat','deadlift','shoulder-press','lat-pulldown','barbell-row','pull-ups','barbell-curl','tricep-pushdown','leg-press'];
+function emptyCard(k,bw){const L=stdAt(k,bw),kind=LIFTS[k][2],max=L[4]*1.15,pos=v=>Math.max(0,Math.min(100,v/max*100)),r=5,
+  need=kind==='bw'?Math.max(0,(L[2]+bw)/(1+r/30)-bw):L[2]/(1+r/30);
+  return `<div class="lift ${sel===k?'sel':''}" data-lift="${k}" style="opacity:.62">
+   <div class="t"><span class="n">${esc(LIFTS[k][0])}</span><span class="sp"></span><span class="lvl" style="color:#5a544b">Not logged</span></div>
+   <div class="p" style="color:#5a544b">—<small>pct</small></div>
+   <div class="muted mono" style="font-size:12px">tap to see the levels</div>
+   <div class="ticks" style="filter:grayscale(.7)">${L.map(v=>`<u style="left:${pos(v)}%"></u>`).join('')}</div>
+   <div class="next">Average (50th): ${kind==='bw'?'+':''}${W(need)} ${unit()} × ${r}</div></div>`}
+function setupBar(){return `<form id="meForm" class="banner" style="align-items:flex-end">
+  <div style="flex:1 1 100%"><b>Make it yours:</b> <span class="muted">set your name and bodyweight so the ranks are accurate (using 165 lb for now).</span></div>
+  <label style="flex:2 1 140px">Name<input name="name" required maxlength="24" placeholder="Your name"></label>
+  <label style="flex:1 1 90px">Bodyweight<input name="bw" type="number" step="any" min="60" required placeholder="165"></label>
+  <label>Unit<select name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+  <button class="btn sm">Save</button></form>`}
 /* ===== views ===== */
 let tab='rank',sel=null,ui={scope:'all'};
 function setTab(t){tab=t;render()}
 function render(){const v=$('#view');
-  $('#nav').style.display=S.me?'':'none';all('#nav button',b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('#nav').style.display='';all('#nav button',b=>b.classList.toggle('on',b.dataset.t===tab));
   const shared=readShare();if(shared){v.innerHTML=sharedView(shared);bind();return}
-  v.innerHTML=!S.me?onboard():views[tab]();bind()}
+  if(!S.me)S.me={name:'You',unit:'lb',bw:165,guest:true};
+  v.innerHTML=views[tab]();bind()}
 
 function onboard(){return `<div class="onb">
   <h1>How strong<br>are you <em>really?</em></h1>
@@ -494,34 +510,34 @@ function liftCard(k,x,bw){const L=stdAt(k,bw),lv=levelOf(k,x.s,bw),nx=L[lv+1],ki
   </div>`}
 
 const views={
-rank(){const bw=S.me.bw,b=bests(S.logs,bw),o=overall(b);
-  if(o==null)return `<div class="panel hero">${emblem(TIERS[0])}<div><div class="tierSub">Unranked</div><p class="tier">No lifts yet</p>
-    <p class="muted">Log a few of your best sets to get ranked.</p><button class="btn" data-go="log">Log lifts →</button></div></div>`;
-  const t=tierOf(o),keys=Object.keys(b).sort((a,c)=>b[c].p-b[a].p);if(!sel||!b[sel])sel=keys[0];
-  const nextAt=t.next?t.next.min:null,gs=groupScores(b),bd=badges(b,bw,S.logs),got=bd.filter(x=>x[3]).length;
-  const best=keys[0],worst=keys[keys.length-1];
-  return `
+rank(){const bw=S.me.bw,b=bests(S.logs,bw),o=overall(b),ranked=o!=null;
+  const keys=Object.keys(b).sort((a,c)=>b[c].p-b[a].p),empty=CORE.filter(k=>!b[k]);
+  if(!sel||!LIFTS[sel])sel=keys[0]||'bench-press';
+  const t=ranked?tierOf(o):{...TIERS[0],n:'Unranked',div:'',c:['#6b645a','#3a352f'],g:'rgba(120,110,100,.18)',frac:0,next:TIERS[1]};
+  const gs=groupScores(b),bd=badges(b,bw,S.logs),got=bd.filter(x=>x[3]).length,best=keys[0],worst=keys[keys.length-1];
+  const cur=b[sel]||{s:-Infinity,reps:5,p:null};
+  return `${S.me.guest?setupBar():''}
   <div class="panel hero">${emblem(t)}
-   <div><div class="tierSub">${esc(S.me.name)} · ${W(bw)} ${unit()}</div>
+   <div><div class="tierSub">${esc(S.me.name)} · ${W(bw)} ${unit()}${S.me.guest?' (assumed)':''}</div>
     <p class="tier" style="background:linear-gradient(90deg,${t.c[0]},${t.c[1]});-webkit-background-clip:text;background-clip:text;color:transparent">${t.n} ${t.div}</p>
-    <div class="big" style="margin-top:6px">Stronger than ${Math.round(o)}% of lifters</div>
+    <div class="big" style="margin-top:6px">${ranked?`Stronger than ${Math.round(o)}% of lifters`:'Log one lift to get your rank'}</div>
     <div class="prog"><i style="width:${Math.min(100,t.frac*100)}%;background:linear-gradient(90deg,${t.c[1]},${t.c[0]})"></i></div>
-    <div class="muted" style="font-size:13px">${nextAt!=null?`${(nextAt-o).toFixed(1)} percentile points to <b style="color:var(--ink)">${t.next.n}</b>`:'Top tier.'}</div>
+    <div class="muted" style="font-size:13px">${!ranked?'Iron → Bronze → Silver → Gold → Platinum → Diamond → Champion':t.next?`${(t.next.min-o).toFixed(1)} percentile points to <b style="color:var(--ink)">${t.next.n}</b>`:'Top tier.'}</div>
     <div class="stats">
      <div class="stat"><div class="k">Lifts ranked</div><div class="v">${keys.length}</div></div>
-     <div class="stat"><div class="k">Best lift</div><div class="v" style="font-size:20px;padding-top:6px">${esc(LIFTS[best][0])}</div></div>
+     <div class="stat"><div class="k">Best lift</div><div class="v" style="font-size:20px;padding-top:6px">${best?esc(LIFTS[best][0]):'—'}</div></div>
      <div class="stat"><div class="k">Weak link</div><div class="v" style="font-size:20px;padding-top:6px;color:var(--bad)">${keys.length>1?esc(LIFTS[worst][0]):'—'}</div></div>
      <div class="stat"><div class="k">Badges</div><div class="v">${got}<span class="muted" style="font-size:16px">/${bd.length}</span></div></div>
     </div>
-    <div class="row" style="margin-top:16px"><button class="btn sm" id="shareBtn">Share my rank</button><button class="btn ghost sm" data-go="board">Compare with friends</button></div>
+    <div class="row" style="margin-top:16px">${ranked?'<button class="btn sm" id="shareBtn">Share my rank</button>':'<button class="btn sm" data-go="log">Log a lift →</button>'}<button class="btn ghost sm" data-go="board">Leaderboard</button></div>
    </div></div>
   ${scanSection(b,S.me.name)}
   <div class="grid g2">
-   <div class="panel"><h3>${esc(LIFTS[sel][0])} · where you stand</h3>${bellChart(b[sel].p)}
-     <p class="fine">Out of 100 male lifters at your bodyweight, you're stronger than about ${Math.round(b[sel].p)} on this lift.</p>${ladder(sel,b[sel],bw)}</div>
+   <div class="panel"><h3>${esc(LIFTS[sel][0])} · ${b[sel]?'where you stand':'what it takes'}</h3>${bellChart(cur.p)}
+     <p class="fine">${b[sel]?`Out of 100 male lifters at your bodyweight, you're stronger than about ${Math.round(cur.p)} on this lift.`:`Not logged yet. Here's what each level needs at ${W(bw)} ${unit()} bodyweight.`}</p>${ladder(sel,cur,bw)}</div>
    <div class="panel"><h3>Strength profile</h3>${radar(gs)}</div>
   </div>
-  <div class="panel"><h3>Every lift · tap one</h3><div class="lifts">${keys.map(k=>liftCard(k,b[k],bw)).join('')}</div>
+  <div class="panel"><h3>Every lift · tap one</h3><div class="lifts">${keys.map(k=>liftCard(k,b[k],bw)).join('')}${empty.map(k=>emptyCard(k,bw)).join('')}</div>
    <p class="fine">Percentile is from your best set, using estimated 1-rep max (Epley). Dumbbell lifts are per dumbbell; pull-ups, chin-ups and dips count added weight.</p></div>
   <div class="panel"><h3>Badges</h3><div class="badges">${bd.map(([i,n,d,g])=>`<div class="badge ${g?'got':''}"><div class="i">${i}</div><b>${n}</b><span>${d}</span></div>`).join('')}</div></div>`},
 
@@ -548,10 +564,10 @@ log(){const u=unit(),rows=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||
   <div class="panel"><h3>History</h3>${rows.length?`<div style="overflow:auto"><table><tr><th>Date</th><th>Lift</th><th class="num">Set</th><th class="num">Est. max</th><th class="num">Pct</th><th></th></tr>
    ${rows.map(l=>{const s=liftScore(l.lift,l.w,l.reps,S.me.bw),k=LIFTS[l.lift][2];return`<tr><td>${fdate(l.date)}</td><td>${esc(LIFTS[l.lift][0])}</td><td class="num">${W(l.w)}${k==='bw'?'+BW':''} × ${l.reps}</td><td class="num">${W(k==='bw'?s+S.me.bw:s)}</td><td class="num">${ord(pctOf(l.lift,s,S.me.bw))}</td><td><button class="x" data-del="${l.id}">✕</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nothing yet.</div>'}</div>`},
 
-progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))];if(!lifts.length)return `<div class="empty">Log some lifts first.</div>`;
-  if(!sel||!lifts.includes(sel))sel=lifts[0];
+progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))],none=!lifts.length;
+  if(!none&&(!sel||!lifts.includes(sel)))sel=lifts[0];
   const byDay=f=>{const m={};S.logs.filter(l=>l.lift===sel).forEach(l=>{const v=f(l);m[l.date]=Math.max(m[l.date]??-1e9,v)});return Object.entries(m).sort().map(([x,y])=>({x,y}))};
-  const k=LIFTS[sel][2],maxPts=byDay(l=>{const s=liftScore(l.lift,l.w,l.reps,bw);return fromLb(k==='bw'?s+bw:s)}),pctPts=byDay(l=>pctOf(l.lift,liftScore(l.lift,l.w,l.reps,bw),bw));
+  const k=none?null:LIFTS[sel][2],maxPts=byDay(l=>{const s=liftScore(l.lift,l.w,l.reps,bw);return fromLb(k==='bw'?s+bw:s)}),pctPts=byDay(l=>pctOf(l.lift,liftScore(l.lift,l.w,l.reps,bw),bw));
   // overall rank over time
   const dates=[...new Set(S.logs.map(l=>l.date))].sort(),ovPts=dates.map(d=>({x:d,y:overall(bests(S.logs.filter(l=>l.date<=d),bw))}));
   const days=new Set(S.logs.map(l=>l.date)),d30=[...days].filter(d=>d>=new Date(Date.now()-30*864e5).toISOString().slice(0,10)).length;
@@ -593,7 +609,7 @@ board(){const mine=myCard(),global=!!BOARD.url;
 /* ===== global board (Supabase) ===== */
 const sbH=()=>({apikey:BOARD.key,Authorization:'Bearer '+BOARD.key,'Content-Type':'application/json'});
 let pushT;
-function pushMe(){if(!BOARD.url||!S.me)return;clearTimeout(pushT);pushT=setTimeout(async()=>{const c=myCard();
+function pushMe(){if(!BOARD.url||!S.me||S.me.guest||!S.logs.length)return;clearTimeout(pushT);pushT=setTimeout(async()=>{const c=myCard();
   try{await fetch(BOARD.url+'/rest/v1/rpc/submit_lifter',{method:'POST',headers:sbH(),body:JSON.stringify({p_pid:S.id,p_secret:S.secret,p_name:c.n,p_bw:c.bw,p_lifts:c.l,p_public:!!S.public})});GLOBAL=null;if(tab==='board')loadGlobal()}catch(e){}},600)}
 async function loadGlobal(){if(!BOARD.url)return;try{const r=await fetch(BOARD.url+'/rest/v1/leaderboard?select=pid,name,bw,lifts,updated_at&limit=1000',{headers:sbH()});
   if(!r.ok)throw r.status;GLOBAL=(await r.json()).map(x=>({pid:x.pid,n:x.name,bw:+x.bw,l:x.lifts||{},t:(x.updated_at||'').slice(0,10)}));GLOBAL_ERR=null}catch(e){GLOBAL_ERR='Could not reach the board'}
@@ -626,7 +642,7 @@ function bind(){
   if($('#bodyCv')){const sh=readShare();bindBody(sh?cardBests(sh):bests(S.logs,S.me.bw))}
   all('[data-go]',b=>b.onclick=()=>setTab(b.dataset.go));
   const mf=$('#meForm');if(mf)mf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(mf));
-    S.me={name:d.name.trim(),unit:d.unit,bw:d.unit==='kg'?num(d.bw)*2.20462:num(d.bw)};save();tab='log';
+    S.me={name:d.name.trim(),unit:d.unit,bw:d.unit==='kg'?num(d.bw)*2.20462:num(d.bw)};save();toast('Saved. Now log a lift');
     const pend=sessionStorage.getItem('ranked.pending');if(pend){const c=parseLink(pend);if(c){addFriend(c);toast(`Added ${c.n} to your board`)}sessionStorage.removeItem('ranked.pending')}
     render()};
   const me=$('#meEdit');if(me)me.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(me));S.me.unit=d.unit;
