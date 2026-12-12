@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RANKED — how strong are you, really?</title>
+<meta name="description" content="Log your lifts, see your strength percentile and rank, compare with friends.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a09;--ink:#f3efe6;--mut:#8f887c;--line:rgba(243,239,230,.09);--panel:#141210;--panel2:#1b1815;
+  --hot:#ff5a1f;--hot2:#ffb21f;--good:#4fe3a1;--bad:#ff4766;
+  --disp:"Big Shoulders Display",Impact,sans-serif;--sans:"Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:
+  radial-gradient(1100px 600px at 110% -10%,rgba(255,90,31,.13),transparent 60%),
+  radial-gradient(700px 500px at -10% 30%,rgba(255,178,31,.06),transparent 60%),var(--bg);min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--hot2)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 80px;position:relative;z-index:1}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.logo{font:900 30px/1 var(--disp);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:14px;height:26px;background:linear-gradient(var(--hot2),var(--hot));transform:skewX(-14deg);border-radius:2px}
+.logo small{font:500 11px var(--mono);color:var(--mut);letter-spacing:2px;margin-left:6px}
+.sp{flex:1}
+nav{display:flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px;background:rgba(255,255,255,.02)}
+nav button{border:0;background:none;padding:7px 15px;border-radius:999px;cursor:pointer;color:var(--mut);font:600 13px var(--sans)}
+nav button.on{background:var(--ink);color:#0b0a09}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+h2{font:800 26px/1 var(--disp);letter-spacing:.5px;text-transform:uppercase;margin:0 0 12px}
+h3{font:600 11px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font:500 11px var(--mono);color:var(--mut);letter-spacing:1px;text-transform:uppercase}
+input,select{background:#0e0d0b;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:500 15px var(--sans);outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--hot)}
+.btn{border:0;background:linear-gradient(135deg,var(--hot2),var(--hot));color:#1a0b03;font:800 15px var(--disp);letter-spacing:1px;text-transform:uppercase;padding:11px 18px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.muted{color:var(--mut)}.fine{font-size:12px;color:var(--mut);margin:10px 0 0}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:13px}.x:hover{color:var(--bad)}
+.mono{font-family:var(--mono)}
+/* hero rank */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px}
+@media(max-width:640px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.emblem{width:170px;height:190px;filter:drop-shadow(0 18px 40px var(--glow,rgba(255,90,31,.35)))}
+.tier{font:900 64px/.9 var(--disp);text-transform:uppercase;letter-spacing:1px;margin:0}
+.tierSub{font:600 12px var(--mono);letter-spacing:2px;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
+.big{font:900 22px var(--disp);letter-spacing:.5px}
+.prog{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;border-radius:99px}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
+.stat .k{font:500 10px var(--mono);letter-spacing:1.6px;color:var(--mut);text-transform:uppercase}
+.stat .v{font:800 30px/1.1 var(--disp)}
+/* lift cards */
+.lifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.lift{background:#100f0d;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.lift:hover,.lift.sel{border-color:rgba(255,90,31,.6);transform:translateY(-1px)}
+.lift .t{display:flex;align-items:baseline;gap:8px}
+.lift .n{font:700 14px var(--sans)}
+.lift .p{font:900 38px/1 var(--disp);margin:8px 0 2px}
+.lift .p small{font:600 13px var(--mono);color:var(--mut);margin-left:4px}
+.lvl{display:inline-block;font:600 10px var(--mono);letter-spacing:1.4px;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid currentColor}
+.ticks{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#3a332b,#6e5a3e 30%,#c47a2a 60%,#ff5a1f 85%,#ffd34a);margin:12px 0 4px}
+.ticks b{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px #100f0d;transform:translateX(-2px)}
+.ticks u{position:absolute;top:0;width:1px;height:8px;background:rgba(0,0,0,.5)}
+.lift .next{font-size:12px;color:var(--mut)}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 10px var(--mono);letter-spacing:1.4px;color:var(--mut);text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.me td{background:rgba(255,90,31,.07)}
+.rk{font:900 20px var(--disp);color:var(--mut);width:40px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--sans)}
+.chip svg{width:22px;height:24px}
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#100f0d}
+.badge .i{font-size:28px;line-height:1;filter:grayscale(1);opacity:.35}
+.badge b{display:block;font:800 16px var(--disp);letter-spacing:.5px;text-transform:uppercase;margin-top:6px;color:var(--mut)}
+.badge span{font-size:11.5px;color:var(--mut)}
+.badge.got{border-color:rgba(255,178,31,.45);background:linear-gradient(180deg,rgba(255,178,31,.08),#100f0d)}
+.badge.got .i{filter:none;opacity:1}.badge.got b{color:var(--ink)}
+svg.chart{width:100%;height:auto;display:block}
+.empty{padding:26px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.combo{position:relative}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#0b0a09;font:700 14px var(--sans);padding:10px 16px;border-radius:10px;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.banner{border:1px solid rgba(255,178,31,.35);background:rgba(255,178,31,.07);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.onb{max-width:520px;margin:40px auto;text-align:center}
+.onb h1{font:900 76px/.88 var(--disp);text-transform:uppercase;margin:0 0 14px}
+.onb h1 em{font-style:normal;background:linear-gradient(90deg,var(--hot2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.onb .row{justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font:600 13px var(--sans)}
+.seg button.on{background:var(--ink);color:#0b0a09}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><i></i>RANKED<small>gym.amak.ca</small></div>
+    <span class="sp"></span>
+    <nav id="nav" style="display:none">
+      <button data-t="rank">My rank</button>
+      <button data-t="log">Log</button>
+      <button data-t="progress">Progress</button>
+      <button data-t="board">Leaderboard</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Strength standards: male 1RM in lb by bodyweight (Strength Level). [Beginner,Novice,Intermediate,Advanced,Elite] ===== */
+const STD={"bench-press":{"130":[80,114,156,205,258],"150":[99,137,183,236,292],"170":[118,158,208,264,324],"190":[136,179,231,290,353],"210":[153,199,254,315,380]},"squat":{"130":[106,153,211,279,352],"150":[132,184,247,320,399],"170":[157,213,282,359,442],"190":[182,242,314,395,482],"210":[205,269,344,430,520]},"deadlift":{"130":[131,186,254,332,416],"150":[160,220,293,377,466],"170":[188,252,330,419,513],"190":[214,283,365,458,556],"210":[239,312,398,494,596]},"shoulder-press":{"130":[45,68,98,133,172],"150":[57,83,116,154,195],"170":[69,97,132,172,216],"190":[80,111,148,190,236],"210":[91,123,163,207,254]},"lat-pulldown":{"130":[77,109,150,196,246],"150":[89,124,166,215,268],"170":[100,137,182,233,287],"190":[111,150,196,249,305],"210":[121,161,210,264,322]},"machine-row":{"130":[67,112,173,246,328],"150":[83,133,198,276,363],"170":[99,153,222,304,395],"190":[114,171,245,331,425],"210":[128,189,266,355,452]},"seated-cable-row":{"130":[72,105,147,197,250],"150":[86,123,168,220,276],"170":[100,139,186,241,300],"190":[112,154,204,261,322],"210":[125,168,220,280,343]},"hammer-curl":{"130":[15,25,39,56,75],"150":[18,30,45,63,83],"170":[22,35,51,70,91],"190":[26,39,56,77,99],"210":[29,44,62,82,105]},"dumbbell-curl":{"130":[12,23,38,57,79],"150":[15,27,43,63,86],"170":[17,30,47,68,92],"190":[20,33,51,73,97],"210":[22,36,55,78,103]},"barbell-curl":{"130":[32,52,78,110,145],"150":[39,61,89,123,160],"170":[46,69,99,134,173],"190":[52,77,109,146,186],"210":[58,85,118,156,197]},"cable-bicep-curl":{"130":[29,54,89,132,181],"150":[35,63,100,145,197],"170":[41,71,110,158,211],"190":[47,79,120,169,225],"210":[53,86,129,180,237]},"pull-ups":{"130":[-8,23,59,99,140],"150":[-6,28,66,109,153],"170":[-5,31,72,117,164],"190":[-5,33,76,123,172],"210":[-6,34,79,128,178]},"dumbbell-bench-press":{"130":[27,43,65,91,120],"150":[34,52,75,103,133],"170":[40,60,85,114,146],"190":[46,67,94,124,158],"210":[52,75,102,134,169]},"leg-press":{"130":[152,248,373,525,694],"150":[190,297,433,596,774],"170":[228,343,489,661,849],"190":[264,388,542,722,917],"210":[299,430,591,779,982]},"tricep-pushdown":{"130":[30,57,94,140,193],"150":[38,67,107,157,212],"170":[45,77,120,172,230],"190":[53,87,132,186,246],"210":[60,96,143,199,261]},"dumbbell-lateral-raise":{"130":[7,16,28,45,64],"150":[9,18,32,49,69],"170":[11,21,35,53,74],"190":[13,23,38,57,79],"210":[14,26,41,61,83]},"chest-press":{"130":[58,98,152,218,292],"150":[70,114,172,242,319],"170":[82,130,191,264,344],"190":[94,144,208,284,367],"210":[105,157,224,303,389]},"leg-extension":{"130":[77,124,186,259,341],"150":[90,140,205,282,367],"170":[102,155,223,303,391],"190":[113,169,239,322,412],"210":[123,181,254,340,432]},"seated-leg-curl":{"130":[62,99,147,204,268],"150":[72,112,163,224,290],"170":[83,125,178,241,310],"190":[92,136,192,257,329],"210":[101,147,205,273,346]},"hip-thrust":{"130":[68,136,232,353,492],"150":[93,170,275,406,554],"170":[117,202,316,455,612],"190":[141,233,354,501,665],"210":[164,263,391,544,715]},"incline-bench-press":{"130":[68,97,134,177,223],"150":[86,119,160,206,255],"170":[104,140,183,233,286],"190":[121,160,206,258,314],"210":[138,179,228,283,340]},"barbell-row":{"130":[67,100,141,189,241],"150":[84,120,165,217,273],"170":[100,140,187,242,302],"190":[116,158,209,267,328],"210":[131,176,229,289,354]},"dumbbell-shoulder-press":{"130":[20,33,50,70,93],"150":[26,40,59,80,104],"170":[31,47,67,90,115],"190":[37,53,74,99,125],"210":[42,60,82,107,134]},"machine-shoulder-press":{"130":[37,72,121,182,253],"150":[49,88,142,208,283],"170":[61,104,162,233,311],"190":[73,120,181,255,338],"210":[85,135,199,277,362]},"dips":{"130":[-4,37,85,140,197],"150":[3,47,100,158,219],"170":[8,56,112,173,238],"190":[13,63,122,187,254],"210":[16,69,130,198,268]},"chin-ups":{"130":[-5,25,60,99,139],"150":[-2,30,68,109,152],"170":[-1,34,74,117,162],"190":[-1,36,78,124,170],"210":[-2,37,81,128,177]}};
+const BWS=[130,150,170,190,210];
+const PCT=[5,20,50,80,95];
+const LEVELS=['Beginner','Novice','Intermediate','Advanced','Elite'];
+const LCOL=['#8f887c','#c9b38a','#ffb21f','#ff5a1f','#ff3d8b'];
+
+/* lift catalog: slug -> [name, group, kind]   kind: 'bw' = added weight on top of bodyweight, 'db' = per dumbbell */
+const LIFTS={
+ 'bench-press':['Bench Press','Push'],'incline-bench-press':['Incline Bench Press','Push'],'dumbbell-bench-press':['Dumbbell Bench Press','Push','db'],
+ 'chest-press':['Chest Press (Machine)','Push'],'dips':['Dips','Push','bw'],
+ 'shoulder-press':['Overhead Press','Shoulders'],'dumbbell-shoulder-press':['Dumbbell Shoulder Press','Shoulders','db'],
+ 'machine-shoulder-press':['Shoulder Press (Machine)','Shoulders'],'dumbbell-lateral-raise':['Lateral Raise','Shoulders','db'],
+ 'lat-pulldown':['Lat Pulldown','Pull'],'pull-ups':['Pull Ups','Pull','bw'],'chin-ups':['Chin Ups','Pull','bw'],
+ 'barbell-row':['Barbell Row','Pull'],'seated-cable-row':['Seated Cable Row','Pull'],'machine-row':['Seated Row (Machine)','Pull'],
+ 'barbell-curl':['Barbell Curl','Arms'],'dumbbell-curl':['Dumbbell Curl','Arms','db'],'hammer-curl':['Hammer Curl','Arms','db'],
+ 'cable-bicep-curl':['Cable Curl (bar, both arms)','Arms'],'tricep-pushdown':['Tricep Pushdown','Arms'],
+ 'squat':['Squat','Legs'],'deadlift':['Deadlift','Legs'],'leg-press':['Leg Press','Legs'],'hip-thrust':['Hip Thrust','Legs'],
+ 'leg-extension':['Leg Extension','Legs'],'seated-leg-curl':['Leg Curl','Legs'],
+};
+const GROUPS=['Push','Pull','Legs','Arms','Shoulders'];
+
+/* tiers by overall percentile */
+const TIERS=[
+ {n:'Iron',min:0,c:['#5b544b','#2a2622'],g:'rgba(140,130,120,.25)'},
+ {n:'Bronze',min:12,c:['#d08a4e','#6b3a17'],g:'rgba(208,138,78,.35)'},
+ {n:'Silver',min:28,c:['#e8ecf2','#7d8794'],g:'rgba(220,228,240,.3)'},
+ {n:'Gold',min:45,c:['#ffe07a','#c98a07'],g:'rgba(255,200,60,.4)'},
+ {n:'Platinum',min:62,c:['#9ff7e5','#2a9c8a'],g:'rgba(120,240,220,.38)'},
+ {n:'Diamond',min:76,c:['#a9c8ff','#4a52e8'],g:'rgba(120,150,255,.45)'},
+ {n:'Champion',min:90,c:['#ffd34a','#ff3d8b'],g:'rgba(255,80,120,.5)'},
+];
+const DIV=['III','II','I'];
+
+/* ===== leaderboard backend (optional). Fill these in to turn on the shared board. ===== */
+const BOARD={url:'',key:''}; // Supabase project URL + anon public key
+
+/* ===== storage ===== */
+const KEY='ranked.v1';
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+  S=Object.assign({me:null,logs:[],friends:[],id:null},S||{});
+  if(!S.id)S.id=Math.random().toString(36).slice(2)+Date.now().toString(36);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save in this browser')}}
+
+/* ===== helpers ===== */
+const $=(s,e=document)=>e.querySelector(s),all=(s,f)=>document.querySelectorAll(s).forEach(f);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fdate=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const unit=()=>S.me?.unit||'lb';
+const toLb=v=>unit()==='kg'?v*2.20462:v, fromLb=v=>unit()==='kg'?v/2.20462:v;
+const W=(lb,d=0)=>Math.round(fromLb(lb)*10**d)/10**d;
+const e1rm=(w,r)=>r<=1?w:w*(1+r/30);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ===== the maths ===== */
+function stdAt(slug,bw){const t=STD[slug];if(!t)return null;
+  if(bw<=BWS[0])return t[BWS[0]];if(bw>=BWS[4])return t[BWS[4]];
+  for(let i=1;i<5;i++)if(bw<=BWS[i]){const a=t[BWS[i-1]],b=t[BWS[i]],k=(bw-BWS[i-1])/(BWS[i]-BWS[i-1]);return a.map((v,j)=>v+(b[j]-v)*k)}}
+// score that is compared to the table: 1RM for normal lifts, added-weight 1RM for bodyweight lifts
+function liftScore(slug,w,reps,bw){return LIFTS[slug][2]==='bw'?e1rm(bw+w,reps)-bw:e1rm(w,reps)}
+function pctOf(slug,score,bw){const L=stdAt(slug,bw);if(!L)return null;
+  if(score<L[0]){const step=L[1]-L[0];return Math.max(.5,5-(L[0]-score)/step*15)}
+  for(let i=1;i<5;i++)if(score<=L[i])return PCT[i-1]+(score-L[i-1])/(L[i]-L[i-1])*(PCT[i]-PCT[i-1]);
+  return Math.min(99.9,95+4.9*(1-Math.exp(-(score-L[4])/(L[4]-L[3]))))}
+function levelOf(slug,score,bw){const L=stdAt(slug,bw);let i=-1;L.forEach((v,j)=>{if(score>=v)i=j});return i}
+function tierOf(p){let t=0;TIERS.forEach((x,i)=>{if(p>=x.min)t=i});const lo=TIERS[t].min,hi=TIERS[t+1]?.min??100;
+  const f=(p-lo)/(hi-lo),d=Math.min(2,Math.floor(f*3));return{i:t,...TIERS[t],div:t===TIERS.length-1?'':DIV[d],frac:f,next:TIERS[t+1]}}
+const ord=n=>{n=Math.round(n);const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+
+/* best per lift for a profile */
+function bests(logs,bw){const b={};
+  logs.forEach(l=>{if(!LIFTS[l.lift])return;const s=liftScore(l.lift,l.w,l.reps,bw);
+    if(!b[l.lift]||s>b[l.lift].s)b[l.lift]={s,w:l.w,reps:l.reps,date:l.date}});
+  for(const k in b)b[k].p=pctOf(k,b[k].s,bw);return b}
+function overall(b){const v=Object.values(b).map(x=>x.p);if(!v.length)return null;
+  // weight the top lifts a little more so one untrained accessory doesn't tank you
+  v.sort((a,c)=>c-a);let s=0,w=0;v.forEach((p,i)=>{const k=1/(1+i*.15);s+=p*k;w+=k});return s/w}
+function groupScores(b){const o={};GROUPS.forEach(g=>{const v=Object.entries(b).filter(([k])=>LIFTS[k][1]===g).map(([,x])=>x.p);o[g]=v.length?Math.max(...v):null});return o}
+
+/* ===== visuals ===== */
+let _g=0;
+function emblem(t,size=170){const id='e'+(++_g),[a,b]=t.c;
+  const pips=t.div?({'III':1,'II':2,'I':3})[t.div]:0;
+  return `<svg class="emblem" style="--glow:${t.g};width:${size}px;height:${size*1.12}px" viewBox="0 0 170 190">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <path d="M85 6 L158 44 L158 120 Q158 150 85 184 Q12 150 12 120 L12 44 Z" fill="url(#${id})" stroke="#0b0a09" stroke-width="3"/>
+  <path d="M85 20 L145 52 L145 118 Q145 141 85 168 Q25 141 25 118 L25 52 Z" fill="none" stroke="#0b0a09" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M85 6 L158 44 L158 80 Q90 70 12 96 L12 44 Z" fill="url(#${id}s)"/>
+  <g transform="translate(85 92)" fill="#0b0a09" fill-opacity=".78">
+    <rect x="-46" y="-5" width="92" height="10" rx="3"/><rect x="-40" y="-22" width="12" height="44" rx="3"/><rect x="28" y="-22" width="12" height="44" rx="3"/>
+    <rect x="-52" y="-14" width="8" height="28" rx="2"/><rect x="44" y="-14" width="8" height="28" rx="2"/></g>
+  ${[...Array(pips)].map((_,i)=>`<path transform="translate(${85+(i-(pips-1)/2)*20} 146)" d="M-7 -4 L0 -10 L7 -4 L7 2 L0 -4 L-7 2Z" fill="#0b0a09" fill-opacity=".7"/>`).join('')}
+  </svg>`}
+function bellChart(p,color='#ff5a1f'){ // normal-ish curve with you marked
+  const Wd=600,H=150,pad=18;const z=x=>{ // percentile -> z via approx inverse
+    const q=Math.min(.999,Math.max(.001,x/100));const a=[-39.696830,220.946098,-275.928510,138.357751,-30.664798,2.506628],b=[-54.476098,161.585836,-155.698979,66.801311,-13.280681],c=[-.007784894,-.32239645,-2.400758,-2.549732,4.374664,2.938163],d=[.007784695,.32246712,2.445134,3.754408];
+    let r;if(q<.02425){const t=Math.sqrt(-2*Math.log(q));return(((((c[0]*t+c[1])*t+c[2])*t+c[3])*t+c[4])*t+c[5])/((((d[0]*t+d[1])*t+d[2])*t+d[3])*t+1)}
+    if(q>.97575){const t=Math.sqrt(-2*Math.log(1-q));return-(((((c[0]*t+c[1])*t+c[2])*t+c[3])*t+c[4])*t+c[5])/((((d[0]*t+d[1])*t+d[2])*t+d[3])*t+1)}
+    const t=q-.5;r=t*t;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*t/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)};
+  const X=v=>pad+(v+3)/6*(Wd-2*pad),Y=v=>H-24-Math.exp(-v*v/2)*(H-44);
+  let d='',fill='';for(let i=0;i<=120;i++){const v=-3+i*.05;d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(v).toFixed(1)}
+  const zz=Math.max(-3,Math.min(3,z(p)));
+  for(let i=0;i<=120;i++){const v=-3+i*.05;if(v>zz)break;fill+=(fill?'L':'M')+X(v).toFixed(1)+','+Y(v).toFixed(1)}
+  fill+=`L${X(zz)},${Y(zz)}L${X(zz)},${H-24}L${X(-3)},${H-24}Z`;
+  return `<svg class="chart" viewBox="0 0 ${Wd} ${H}">
+   <defs><linearGradient id="bf" x1="0" x2="1"><stop offset="0" stop-color="${color}" stop-opacity=".05"/><stop offset="1" stop-color="${color}" stop-opacity=".45"/></linearGradient></defs>
+   <path d="${fill}" fill="url(#bf)"/><path d="${d}" fill="none" stroke="rgba(243,239,230,.35)" stroke-width="1.5"/>
+   <line x1="${X(zz)}" x2="${X(zz)}" y1="${Y(zz)-8}" y2="${H-24}" stroke="${color}" stroke-width="2.5"/>
+   <circle cx="${X(zz)}" cy="${Y(zz)}" r="6" fill="${color}" stroke="#0b0a09" stroke-width="2"/>
+   <text x="${Math.min(Wd-60,Math.max(60,X(zz)))}" y="${Math.max(14,Y(zz)-16)}" text-anchor="middle" fill="#f3efe6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600">YOU · ${ord(p)}</text>
+   ${[['weaker',-2.4],['average',0],['stronger',2.4]].map(([t,v])=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${t}</text>`).join('')}
+  </svg>`}
+function radar(gs){const C=150,R=105,n=GROUPS.length;
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v,C+Math.sin(a)*R*v]};
+  const ring=v=>GROUPS.map((_,i)=>pt(i,v).join(',')).join(' ');
+  const poly=GROUPS.map((g,i)=>pt(i,(gs[g]??0)/100).join(',')).join(' ');
+  return `<svg class="chart" viewBox="-40 -10 380 320" style="max-width:360px;margin:auto">
+   ${[.2,.5,.8,1].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="rgba(243,239,230,${v===1?.18:.08})"/>`).join('')}
+   ${GROUPS.map((_,i)=>{const[x,y]=pt(i,1);return`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="rgba(243,239,230,.08)"/>`}).join('')}
+   <polygon points="${poly}" fill="rgba(255,90,31,.25)" stroke="#ff5a1f" stroke-width="2" stroke-linejoin="round"/>
+   ${GROUPS.map((g,i)=>{const[x,y]=pt(i,1.2),v=gs[g];return`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="${v==null?'#5a544b':'#f3efe6'}" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="15">${g.toUpperCase()}</text>
+     <text x="${x}" y="${y+15}" text-anchor="middle" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="10">${v==null?'—':ord(v)}</text>`}).join('')}
+  </svg>`}
+function lineChart(pts,{color='#ff5a1f',fmtY=v=>Math.round(v),h=170}={}){
+  if(pts.length<2)return `<div class="empty">Log this lift on 2+ days to see the trend.</div>`;
+  const Wd=600,H=h,p={l:46,r:14,t:14,b:24},xs=pts.map(q=>new Date(q.x).getTime()),ys=pts.map(q=>q.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(x0===x1)x1++;if(y0===y1){y0--;y1++}
+  const pd=(y1-y0)*.15;y0-=pd;y1+=pd;const X=t=>p.l+(t-x0)/(x1-x0)*(Wd-p.l-p.r),Y=v=>p.t+(1-(v-y0)/(y1-y0))*(H-p.t-p.b);
+  const d=pts.map((q,i)=>`${i?'L':'M'}${X(xs[i]).toFixed(1)},${Y(q.y).toFixed(1)}`).join(''),id='lc'+(++_g);
+  return `<svg class="chart" viewBox="0 0 ${Wd} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+   ${[y0+pd,(y0+y1)/2,y1-pd].map(t=>`<line x1="${p.l}" x2="${Wd-p.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(243,239,230,.07)"/><text x="${p.l-6}" y="${Y(t)+4}" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${esc(fmtY(t))}</text>`).join('')}
+   <text x="${p.l}" y="${H-6}" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${fdate(pts[0].x)}</text><text x="${Wd-p.r}" y="${H-6}" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${fdate(pts[pts.length-1].x)}</text>
+   <path d="${d}L${X(xs[xs.length-1])},${H-p.b}L${X(xs[0])},${H-p.b}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>
+   ${pts.map((q,i)=>`<circle cx="${X(xs[i])}" cy="${Y(q.y)}" r="4" fill="#0b0a09" stroke="${color}" stroke-width="2"><title>${fdate(q.x)}: ${esc(fmtY(q.y))}</title></circle>`).join('')}</svg>`}
+function heatmap(logs){ // last 18 weeks of training days
+  const days=new Set(logs.map(l=>l.date)),wk=18,cell=14,gap=3,end=new Date(today()+'T00:00'),start=new Date(end);
+  start.setDate(start.getDate()-((end.getDay()+6)%7)-7*(wk-1));let out='';
+  for(let w=0;w<wk;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);if(t>end)continue;
+    const k=t.toISOString().slice(0,10),on=days.has(k),n=logs.filter(l=>l.date===k).length;
+    out+=`<rect x="${w*(cell+gap)}" y="${d*(cell+gap)}" width="${cell}" height="${cell}" rx="3" fill="${on?(n>4?'#ff5a1f':'#ffb21f'):'rgba(243,239,230,.06)'}"><title>${fdate(k)}${on?' · '+n+' lifts':''}</title></rect>`}
+  return `<svg class="chart" style="max-width:520px" viewBox="0 0 ${wk*(cell+gap)} ${7*(cell+gap)}">${out}</svg>`}
+
+function ladder(k,x,bw){const L=stdAt(k,bw),kind=LIFTS[k][2],lv=levelOf(k,x.s,bw),r=x.reps,
+  asSet=v=>kind==='bw'?Math.max(0,(v+bw)/(1+(r>1?r:0)/30)-bw):v/(1+(r>1?r:0)/30);
+  return `<table style="margin-top:12px"><tr><th>Level</th><th class="num">Beats</th><th class="num">Max</th><th class="num">× ${r} reps</th></tr>${L.map((v,i)=>`<tr style="${i===lv?'background:rgba(255,90,31,.08)':''}"><td><span class="lvl" style="color:${LCOL[i]}">${LEVELS[i]}</span>${i===lv?' <span class="muted" style="font-size:12px">← you</span>':''}</td><td class="num muted">${PCT[i]}%</td><td class="num">${kind==='bw'?'+':''}${W(v)}</td><td class="num">${kind==='bw'?'+':''}${W(asSet(v))}</td></tr>`).join('')}</table>`}
+/* ===== badges ===== */
+function badges(b,bw,logs){const s=k=>b[k]?(LIFTS[k][2]==='bw'?b[k].s:b[k].s):0,lvlAny=i=>Object.entries(b).some(([k,x])=>levelOf(k,x.s,bw)>=i);
+  const weeks=new Set(logs.map(l=>{const d=new Date(l.date+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}));
+  const total=s('squat')+s('bench-press')+s('deadlift');
+  return [
+   ['🏁','First Rep','Log your first lift',logs.length>0],
+   ['🍽️','Plate Club','Bench 135 lb',s('bench-press')>=135],
+   ['⚖️','Bodyweight Bench','Bench your bodyweight',s('bench-press')>=bw],
+   ['🏋️','Two Plates','Bench 225 lb',s('bench-press')>=225],
+   ['🦵','Double BW Squat','Squat 2× bodyweight',s('squat')>=2*bw],
+   ['🪨','Deadlift 2.5×','Deadlift 2.5× bodyweight',s('deadlift')>=2.5*bw],
+   ['💯','1000 lb Club','Squat + bench + deadlift ≥ 1000',total>=1000],
+   ['🦍','Back Attack','Lat pulldown your bodyweight',s('lat-pulldown')>=bw],
+   ['🔥','Advanced','Reach Advanced on any lift',lvlAny(3)],
+   ['👑','Elite','Reach Elite on any lift',lvlAny(4)],
+   ['🧩','Well Rounded','Rank 5+ different lifts',Object.keys(b).length>=5],
+   ['📅','Consistent','Log in 4 different weeks',weeks.size>=4],
+  ]}
+
+/* ===== views ===== */
+let tab='rank',sel=null;
+function setTab(t){tab=t;render()}
+function render(){const v=$('#view');
+  $('#nav').style.display=S.me?'':'none';all('#nav button',b=>b.classList.toggle('on',b.dataset.t===tab));
+  const shared=readShare();if(shared){v.innerHTML=sharedView(shared);bind();return}
+  v.innerHTML=!S.me?onboard():views[tab]();bind()}
+
+function onboard(){return `<div class="onb">
+  <h1>How strong<br>are you <em>really?</em></h1>
+  <p class="muted">Enter your lifts, get your percentile for each one and an overall rank from Iron to Champion. Then send your link to friends and see who's on top.</p>
+  <form id="meForm" class="panel" style="text-align:left;margin-top:22px">
+   <div class="row">
+    <label style="flex:2 1 160px">Your name<input name="name" required maxlength="24" placeholder="Adam"></label>
+    <label style="flex:1 1 90px">Bodyweight<input name="bw" type="number" step="any" min="60" required placeholder="165"></label>
+    <label>Unit<select name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+   </div>
+   <button class="btn" style="width:100%;margin-top:14px">Let's go →</button>
+   <p class="fine">Ranks compare you to male lifters at your bodyweight (Strength Level data). Everything saves in your browser.</p>
+  </form></div>`}
+
+function liftCard(k,x,bw){const L=stdAt(k,bw),lv=levelOf(k,x.s,bw),nx=L[lv+1],kind=LIFTS[k][2];
+  const max=L[4]*1.15,pos=v=>Math.max(0,Math.min(100,v/max*100));
+  const reps=x.reps,need=nx!=null?(kind==='bw'?Math.max(0,(nx+bw)/(1+(reps>1?reps:0)/30)-bw):nx/(1+(reps>1?reps:0)/30)):0;
+  return `<div class="lift ${sel===k?'sel':''}" data-lift="${k}">
+   <div class="t"><span class="n">${esc(LIFTS[k][0])}</span><span class="sp"></span><span class="lvl" style="color:${LCOL[Math.max(0,lv)]}">${lv<0?'Untrained':LEVELS[lv]}</span></div>
+   <div class="p">${ord(x.p)}<small>pct</small></div>
+   <div class="muted mono" style="font-size:12px">${W(x.w)}${kind==='bw'?' + BW':''} ${unit()} × ${x.reps}${kind==='db'?' (each)':''} · est. max ${W(kind==='bw'?x.s+bw:x.s)}</div>
+   <div class="ticks">${L.map(v=>`<u style="left:${pos(v)}%"></u>`).join('')}<b style="left:${pos(x.s)}%"></b></div>
+   <div class="next">${nx!=null?`${LEVELS[lv+1]}: ${kind==='bw'?'+':''}${W(need)} ${unit()} × ${reps}`:'Top level. Legend.'}</div>
+  </div>`}
+
+const views={
+rank(){const bw=S.me.bw,b=bests(S.logs,bw),o=overall(b);
+  if(o==null)return `<div class="panel hero">${emblem(TIERS[0])}<div><div class="tierSub">Unranked</div><p class="tier">No lifts yet</p>
+    <p class="muted">Log a few of your best sets to get ranked.</p><button class="btn" data-go="log">Log lifts →</button></div></div>`;
+  const t=tierOf(o),keys=Object.keys(b).sort((a,c)=>b[c].p-b[a].p);if(!sel||!b[sel])sel=keys[0];
+  const nextAt=t.next?t.next.min:null,gs=groupScores(b),bd=badges(b,bw,S.logs),got=bd.filter(x=>x[3]).length;
+  const best=keys[0],worst=keys[keys.length-1];
+  return `
+  <div class="panel hero">${emblem(t)}
+   <div><div class="tierSub">${esc(S.me.name)} · ${W(bw)} ${unit()}</div>
+    <p class="tier" style="background:linear-gradient(90deg,${t.c[0]},${t.c[1]});-webkit-background-clip:text;background-clip:text;color:transparent">${t.n} ${t.div}</p>
+    <div class="big" style="margin-top:6px">Stronger than ${Math.round(o)}% of lifters</div>
+    <div class="prog"><i style="width:${Math.min(100,t.frac*100)}%;background:linear-gradient(90deg,${t.c[1]},${t.c[0]})"></i></div>
+    <div class="muted" style="font-size:13px">${nextAt!=null?`${(nextAt-o).toFixed(1)} percentile points to <b style="color:var(--ink)">${t.next.n}</b>`:'Top tier.'}</div>
+    <div class="stats">
+     <div class="stat"><div class="k">Lifts ranked</div><div class="v">${keys.length}</div></div>
+     <div class="stat"><div class="k">Best lift</div><div class="v" style="font-size:20px;padding-top:6px">${esc(LIFTS[best][0])}</div></div>
+     <div class="stat"><div class="k">Weak link</div><div class="v" style="font-size:20px;padding-top:6px;color:var(--bad)">${keys.length>1?esc(LIFTS[worst][0]):'—'}</div></div>
+     <div class="stat"><div class="k">Badges</div><div class="v">${got}<span class="muted" style="font-size:16px">/${bd.length}</span></div></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn sm" id="shareBtn">Share my rank</button><button class="btn ghost sm" data-go="board">Compare with friends</button></div>
+   </div></div>
+  <div class="grid g2">
+   <div class="panel"><h3>${esc(LIFTS[sel][0])} · where you stand</h3>${bellChart(b[sel].p)}
+     <p class="fine">Out of 100 male lifters at your bodyweight, you're stronger than about ${Math.round(b[sel].p)} on this lift.</p>${ladder(sel,b[sel],bw)}</div>
+   <div class="panel"><h3>Strength profile</h3>${radar(gs)}</div>
+  </div>
+  <div class="panel"><h3>Every lift · tap one</h3><div class="lifts">${keys.map(k=>liftCard(k,b[k],bw)).join('')}</div>
+   <p class="fine">Percentile is from your best set, using estimated 1-rep max (Epley). Dumbbell lifts are per dumbbell; pull-ups, chin-ups and dips count added weight.</p></div>
+  <div class="panel"><h3>Badges</h3><div class="badges">${bd.map(([i,n,d,g])=>`<div class="badge ${g?'got':''}"><div class="i">${i}</div><b>${n}</b><span>${d}</span></div>`).join('')}</div></div>`},
+
+log(){const u=unit(),rows=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||(b.id>a.id?1:-1));
+  const opts=GROUPS.map(g=>`<optgroup label="${g}">${Object.entries(LIFTS).filter(([,v])=>v[1]===g).map(([k,v])=>`<option value="${k}">${v[0]}${v[2]==='db'?' (per DB)':v[2]==='bw'?' (+ added)':''}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="panel"><h2>Log a set</h2>
+   <form class="row" id="logForm">
+    <label style="flex:2 1 200px">Lift<select name="lift" required>${opts}</select></label>
+    <label style="width:110px">Weight ${u}<input name="w" type="number" step="any" min="0" required placeholder="0"></label>
+    <label style="width:80px">Reps<input name="reps" type="number" min="1" max="30" required value="5"></label>
+    <label style="width:150px">Date<input name="date" type="date" value="${today()}" required></label>
+    <button class="btn">Add</button></form>
+   <p class="fine">Log your hardest set for a lift, not every warm-up. For pull-ups, chin-ups and dips enter the <b>added</b> weight (0 for just bodyweight).</p></div>
+  <div class="grid g2">
+   <div class="panel"><h3>Profile</h3>
+    <form class="row" id="meEdit">
+     <label style="flex:2 1 120px">Name<input name="name" value="${esc(S.me.name)}" maxlength="24"></label>
+     <label style="width:110px">Bodyweight<input name="bw" type="number" step="any" value="${W(S.me.bw,1)}"></label>
+     <label>Unit<select name="unit"><option ${u==='lb'?'selected':''}>lb</option><option ${u==='kg'?'selected':''}>kg</option></select></label>
+     <button class="btn ghost sm">Save</button></form></div>
+   <div class="panel"><h3>Backup</h3><div class="row"><button class="btn ghost sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="impF" hidden accept="application/json"></div>
+    <p class="fine">Data lives in this browser. Export now and then.</p></div>
+  </div>
+  <div class="panel"><h3>History</h3>${rows.length?`<div style="overflow:auto"><table><tr><th>Date</th><th>Lift</th><th class="num">Set</th><th class="num">Est. max</th><th class="num">Pct</th><th></th></tr>
+   ${rows.map(l=>{const s=liftScore(l.lift,l.w,l.reps,S.me.bw),k=LIFTS[l.lift][2];return`<tr><td>${fdate(l.date)}</td><td>${esc(LIFTS[l.lift][0])}</td><td class="num">${W(l.w)}${k==='bw'?'+BW':''} × ${l.reps}</td><td class="num">${W(k==='bw'?s+S.me.bw:s)}</td><td class="num">${ord(pctOf(l.lift,s,S.me.bw))}</td><td><button class="x" data-del="${l.id}">✕</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nothing yet.</div>'}</div>`},
+
+progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))];if(!lifts.length)return `<div class="empty">Log some lifts first.</div>`;
+  if(!sel||!lifts.includes(sel))sel=lifts[0];
+  const byDay=f=>{const m={};S.logs.filter(l=>l.lift===sel).forEach(l=>{const v=f(l);m[l.date]=Math.max(m[l.date]??-1e9,v)});return Object.entries(m).sort().map(([x,y])=>({x,y}))};
+  const k=LIFTS[sel][2],maxPts=byDay(l=>{const s=liftScore(l.lift,l.w,l.reps,bw);return fromLb(k==='bw'?s+bw:s)}),pctPts=byDay(l=>pctOf(l.lift,liftScore(l.lift,l.w,l.reps,bw),bw));
+  // overall rank over time
+  const dates=[...new Set(S.logs.map(l=>l.date))].sort(),ovPts=dates.map(d=>({x:d,y:overall(bests(S.logs.filter(l=>l.date<=d),bw))}));
+  const days=new Set(S.logs.map(l=>l.date)),d30=[...days].filter(d=>d>=new Date(Date.now()-30*864e5).toISOString().slice(0,10)).length;
+  let streak=0;{const wk=d=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};const ws=new Set([...days].map(wk));
+    let c=new Date(wk(today())+'T00:00');if(!ws.has(c.toISOString().slice(0,10)))c.setDate(c.getDate()-7);while(ws.has(c.toISOString().slice(0,10))){streak++;c.setDate(c.getDate()-7)}}
+  const prs=lifts.map(l=>{const ls=S.logs.filter(x=>x.lift===l).sort((a,b)=>a.date.localeCompare(b.date));let best=-1e9,n=0;ls.forEach(x=>{const s=liftScore(l,x.w,x.reps,bw);if(s>best+.01){if(best>-1e9)n++;best=s}});return n}).reduce((a,b)=>a+b,0);
+  return `<div class="grid g3" style="margin-bottom:14px">
+    <div class="panel" style="margin:0"><h3>Training days · 30d</h3><div class="big" style="font-size:40px">${d30}</div></div>
+    <div class="panel" style="margin:0"><h3>Week streak</h3><div class="big" style="font-size:40px">${streak}🔥</div></div>
+    <div class="panel" style="margin:0"><h3>PRs broken</h3><div class="big" style="font-size:40px">${prs}</div></div></div>
+   <div class="panel"><h3>Overall percentile over time</h3>${lineChart(ovPts,{fmtY:v=>ord(v),color:'#ffb21f'})}</div>
+   <div class="panel"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Lift</h3><span class="sp"></span>
+     <select id="pPick">${lifts.map(l=>`<option value="${l}" ${l===sel?'selected':''}>${esc(LIFTS[l][0])}</option>`).join('')}</select></div>
+    <div class="grid g2"><div><h3>Estimated max (${unit()})</h3>${lineChart(maxPts,{fmtY:v=>Math.round(v)})}</div><div><h3>Percentile</h3>${lineChart(pctPts,{fmtY:v=>ord(v),color:'#4fe3a1'})}</div></div></div>
+   <div class="panel"><h3>Training calendar · 18 weeks</h3>${heatmap(S.logs)}</div>`},
+
+board(){const meRow=myCard();const rows=[...(S.friends||[]),...(meRow?[{...meRow,me:true}]:[])].map(f=>({...f,o:overallFromCard(f)})).filter(f=>f.o!=null).sort((a,b)=>b.o-a.o);
+  const liftCols=['bench-press','squat','deadlift','lat-pulldown'].filter(k=>rows.some(r=>r.l[k]));
+  return `<div class="banner"><div style="flex:1 1 260px"><b>How the board works:</b> send friends your link. When they open it they can add you, then make their own rank and send theirs back. Paste any friend's link below to add them.</div>
+    <button class="btn sm" id="shareBtn">Copy my link</button></div>
+   <div class="panel"><h2>Leaderboard</h2>
+    ${rows.length?`<div style="overflow:auto"><table><tr><th></th><th>Lifter</th><th>Rank</th><th class="num">Pct</th>${liftCols.map(k=>`<th class="num">${esc(LIFTS[k][0])}</th>`).join('')}<th></th></tr>
+     ${rows.map((r,i)=>{const t=tierOf(r.o);return `<tr class="${r.me?'me':''}"><td class="rk">${i+1}</td><td><b>${esc(r.n)}</b>${r.me?' <span class="muted">(you)</span>':''}<div class="muted mono" style="font-size:11px">${Math.round(r.bw)} lb BW</div></td>
+      <td><span class="chip">${emblem(t,22).replace('class="emblem"','')} ${t.n} ${t.div}</span></td><td class="num">${ord(r.o)}</td>
+      ${liftCols.map(k=>`<td class="num">${r.l[k]?ord(pctOf(k,r.l[k],r.bw)):'—'}</td>`).join('')}
+      <td>${r.me?'':`<button class="x" data-unfriend="${esc(r.n)}">✕</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="empty">No one here yet.</div>'}
+    <form class="row" id="addFriend" style="margin-top:14px"><label style="flex:1 1 260px">Friend's link<input name="link" placeholder="https://gym.amak.ca/#r=…" required></label><button class="btn ghost">Add</button></form>
+    <p class="fine">${BOARD.url?'Live board is on.':'Live shared board coming soon. Until then, links work like trading cards.'}</p></div>`},
+};
+
+/* ===== sharing (rank card in the URL, no server needed) ===== */
+function myCard(){if(!S.me)return null;const b=bests(S.logs,S.me.bw),l={};for(const k in b)l[k]=Math.round(b[k].s*10)/10;
+  return {n:S.me.name,bw:Math.round(S.me.bw*10)/10,l,t:today()}}
+function overallFromCard(c){const b={};for(const k in c.l)if(LIFTS[k])b[k]={p:pctOf(k,c.l[k],c.bw)};return overall(b)}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function linkFor(c){return location.origin+location.pathname+'#r='+b64e(JSON.stringify(c))}
+function parseLink(s){const m=String(s).match(/#r=([A-Za-z0-9_-]+)/);if(!m)return null;
+  try{const c=JSON.parse(b64d(m[1]));if(!c||typeof c.n!=='string'||!(c.bw>0)||typeof c.l!=='object')return null;
+    const l={};for(const k in c.l)if(LIFTS[k]&&isFinite(c.l[k]))l[k]=+c.l[k];return{n:c.n.slice(0,24),bw:+c.bw,l,t:String(c.t||'').slice(0,10)}}catch(e){return null}}
+function readShare(){return parseLink(location.hash)}
+function addFriend(c){S.friends=(S.friends||[]).filter(f=>f.n.toLowerCase()!==c.n.toLowerCase());S.friends.push(c);save()}
+function sharedView(c){const o=overallFromCard(c),t=o==null?TIERS[0]:tierOf(o),keys=Object.keys(c.l).sort((a,b)=>pctOf(b,c.l[b],c.bw)-pctOf(a,c.l[a],c.bw));
+  return `<div class="panel hero">${emblem(t)}<div><div class="tierSub">${esc(c.n)}'s rank${c.t?' · '+esc(c.t):''}</div>
+   <p class="tier" style="background:linear-gradient(90deg,${t.c[0]},${t.c[1]});-webkit-background-clip:text;background-clip:text;color:transparent">${o==null?'Unranked':t.n+' '+t.div}</p>
+   ${o!=null?`<div class="big" style="margin-top:6px">Stronger than ${Math.round(o)}% of lifters</div>`:''}
+   <div class="row" style="margin-top:16px">${S.me?`<button class="btn" id="addThem">Add ${esc(c.n)} to my board</button>`:`<button class="btn" id="startMe">Get my own rank →</button>`}<button class="btn ghost" id="closeShare">${S.me?'Back to mine':'Just looking'}</button></div></div></div>
+  <div class="panel"><h3>${esc(c.n)}'s lifts</h3><div style="overflow:auto"><table><tr><th>Lift</th><th class="num">Est. max</th><th>Level</th><th class="num">Pct</th></tr>
+   ${keys.map(k=>{const lv=levelOf(k,c.l[k],c.bw);return`<tr><td>${esc(LIFTS[k][0])}</td><td class="num">${Math.round(LIFTS[k][2]==='bw'?c.l[k]+c.bw:c.l[k])} lb</td><td><span class="lvl" style="color:${LCOL[Math.max(0,lv)]}">${lv<0?'Untrained':LEVELS[lv]}</span></td><td class="num">${ord(pctOf(k,c.l[k],c.bw))}</td></tr>`}).join('')}</table></div></div>`}
+
+/* ===== bindings ===== */
+function clearHash(){history.replaceState(null,'',location.pathname)}
+function bind(){
+  all('[data-go]',b=>b.onclick=()=>setTab(b.dataset.go));
+  const mf=$('#meForm');if(mf)mf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(mf));
+    S.me={name:d.name.trim(),unit:d.unit,bw:d.unit==='kg'?num(d.bw)*2.20462:num(d.bw)};save();tab='log';
+    const pend=sessionStorage.getItem('ranked.pending');if(pend){const c=parseLink(pend);if(c){addFriend(c);toast(`Added ${c.n} to your board`)}sessionStorage.removeItem('ranked.pending')}
+    render()};
+  const me=$('#meEdit');if(me)me.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(me));S.me.unit=d.unit;
+    S.me.name=d.name.trim()||S.me.name;if(num(d.bw)>0)S.me.bw=d.unit==='kg'?num(d.bw)*2.20462:num(d.bw);save();toast('Saved');render()};
+  const lf=$('#logForm');if(lf){lf.lift.value=sel&&LIFTS[sel]?sel:lf.lift.value;lf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(lf));
+    const before=bests(S.logs,S.me.bw)[d.lift];S.logs.push({id:uid(),lift:d.lift,w:toLb(num(d.w)),reps:Math.max(1,Math.round(num(d.reps))),date:d.date});sel=d.lift;save();
+    const after=bests(S.logs,S.me.bw)[d.lift];toast(!before?`${LIFTS[d.lift][0]}: ${ord(after.p)} percentile`:after.s>before.s+.01?`New PR! Now ${ord(after.p)} percentile`:'Logged');render()}}
+  all('[data-del]',b=>b.onclick=()=>{S.logs=S.logs.filter(l=>l.id!==b.dataset.del);save();render()});
+  all('[data-lift]',c=>c.onclick=()=>{sel=c.dataset.lift;render()});
+  $('#pPick')?.addEventListener('change',e=>{sel=e.target.value;render()});
+  const sb=$('#shareBtn');if(sb)sb.onclick=async()=>{const url=linkFor(myCard()),o=overallFromCard(myCard()),t=o!=null?tierOf(o):null;
+    const text=t?`I'm ${t.n} ${t.div} on RANKED (stronger than ${Math.round(o)}% of lifters). Beat me:`:'Rank me on RANKED:';
+    if(navigator.share){try{await navigator.share({title:'RANKED',text,url});return}catch(e){}}
+    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied')}catch(e){prompt('Copy your link:',url)}};
+  const af=$('#addFriend');if(af)af.onsubmit=e=>{e.preventDefault();const c=parseLink(af.link.value);if(!c)return toast("That link doesn't look right");
+    if(S.me&&c.n.toLowerCase()===S.me.name.toLowerCase())return toast("That's you");addFriend(c);toast(`Added ${c.n}`);render()};
+  all('[data-unfriend]',b=>b.onclick=()=>{S.friends=S.friends.filter(f=>f.n!==b.dataset.unfriend);save();render()});
+  const at=$('#addThem');if(at)at.onclick=()=>{const c=readShare();if(S.me&&c.n.toLowerCase()===S.me.name.toLowerCase()){toast("That's you");clearHash();render();return}
+    addFriend(c);clearHash();tab='board';toast(`Added ${c.n}`);render()};
+  const sm=$('#startMe');if(sm)sm.onclick=()=>{sessionStorage.setItem('ranked.pending',location.hash);clearHash();render()};
+  const cs=$('#closeShare');if(cs)cs.onclick=()=>{clearHash();render()};
+  const ex=$('#exp');if(ex)ex.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`ranked-${today()}.json`;a.click()};
+  const im=$('#imp');if(im)im.onclick=()=>$('#impF').click();
+  const imf=$('#impF');if(imf)imf.onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.me||!Array.isArray(d.logs))throw 0;
+    if(confirm('Replace your data with this backup?')){S=d;save();load();render()}}catch(_){toast("That's not a RANKED backup")}};
+}
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(t){clearHash();setTab(t)}};
+addEventListener('hashchange',render);
+load();render();
+</script>
+</body>
+</html>
