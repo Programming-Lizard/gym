@@ -122,6 +122,9 @@ svg.chart{width:100%;height:auto;display:block}
 .mrow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.mrow .bar i{display:block;height:100%;border-radius:9px}
 .mrow .lbl{font:600 11px var(--mono);text-align:right;letter-spacing:.5px}
 .mdetail{margin-top:10px;padding:12px;border-radius:12px;background:#0f0e0c;border:1px solid var(--line);font-size:13.5px}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:var(--mut)}.foot a{color:var(--mut)}
+.about h2{margin-top:6px}.about p,.about li{color:#cfc8bb;font-size:14.5px}.about code{font-family:var(--mono);background:#0e0d0b;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:var(--ink)}
+.formula{font:600 17px var(--mono);background:#0e0d0b;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;color:var(--ink);overflow:auto}
 </style>
 </head>
 <body>
@@ -134,9 +137,11 @@ svg.chart{width:100%;height:auto;display:block}
       <button data-t="log">Log</button>
       <button data-t="progress">Progress</button>
       <button data-t="board">Leaderboard</button>
+      <button data-t="about">How it works</button>
     </nav>
   </header>
   <main id="view"></main>
+  <footer class="foot">Strength standards: <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener">Strength Level</a> · 1RM estimate: Epley formula · <a href="#" data-go="about">How it works &amp; credits</a> · made by <a href="https://amak.ca" target="_blank" rel="noopener">Adam Mak</a></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -318,41 +323,81 @@ const NODATA=[78,72,66],NEUTRAL=[150,140,128];
 /* ===== lidar body ===== */
 const BODY=(()=>{
   const GROUPS=[...MUSCLES,'neutral'];
-  let X,Y,Z,G,PX,PY,PZ,ranges,N=0;
+  let X,Y,Z,G,NX,NY,NZ,PX,PY,PZ,ranges,N=0;
+  /* Anatomy built from overlapping ellipsoids and tapered limbs. Points are sampled on every
+     shape's surface and kept only if no other shape covers them, so you see one clean outer skin. */
   function build(){
     let seed=1337;
     const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-    const P=[];
-    const snap=y=>Math.round(y/0.0125)*0.0125+(R()-.5)*0.002;
-    const sph=()=>{const u=R()*2-1,t=R()*Math.PI*2,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)]};
-    const ell=(c,r,n,cls)=>{for(let i=0;i<n;i++){const d=sph(),p=[c[0]+d[0]*r[0],c[1]+d[1]*r[1],c[2]+d[2]*r[2]];P.push([p[0],snap(p[1]),p[2],cls(p,d)])}};
-    const cap=(a,b,r0,r1,n,cls)=>{for(let i=0;i<n;i++){const t=R(),th=R()*Math.PI*2,r=r0+(r1-r0)*t,d=[Math.cos(th),0,Math.sin(th)];
-      const p=[a[0]+(b[0]-a[0])*t+d[0]*r,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t+d[2]*r];P.push([p[0],snap(p[1]),p[2],cls(p,d,t)])}};
-    const N_='neutral';
-    ell([0,1.665,0.005],[.082,.108,.095],420,()=>N_);                       // head
-    cap([0,1.50,0],[0,1.57,0],.05,.045,120,(p,d)=>d[2]<-.2?'traps':N_);     // neck
-    ell([0,1.49,-.025],[.16,.045,.065],220,(p,d)=>d[1]>-.2&&d[2]<.5?'traps':N_); // traps slope
-    ell([0,1.31,0],[.185,.2,.115],1500,(p,d)=>{                              // ribcage
-      if(d[2]>.2) return p[1]>1.25?'chest':'abs';
-      if(d[2]<-.2) return p[1]<1.17?'lowerback':(Math.abs(p[0])>.09&&p[1]<1.42?'lats':'upperback');
-      return p[1]>1.17&&p[1]<1.43?'lats':(p[1]>=1.43?'upperback':'abs');
-    });
-    ell([0,1.08,0],[.155,.16,.105],800,(p,d)=>d[2]<-.15?'lowerback':'abs');   // waist
-    ell([0,.93,-.005],[.17,.1,.11],520,(p,d)=>d[2]<-.1?'glutes':N_);        // pelvis
+    const prims=[],N_='neutral';
+    const E=(c,r,lab)=>prims.push({k:'e',c,r,lab});                          // ellipsoid
+    const T=(a,b,r0,r1,lab,sx=1,sz=1)=>prims.push({k:'t',a,b,r0,r1,lab,sx,sz}); // tapered limb
+    const byN=(front,back,side)=>(p,n)=>n[2]>.35?front:n[2]<-.35?back:(side||front);
+    // head & neck
+    E([0,1.675,.005],[.078,.105,.092],N_);E([0,1.6,.03],[.06,.045,.065],N_);
+    T([0,1.47,-.005],[0,1.6,.005],.058,.05,N_);
+    // torso core (mostly hidden under muscle)
+    E([0,1.33,-.005],[.16,.19,.105],(p,n)=>n[2]>.3?(p[1]>1.3?'chest':'abs'):n[2]<-.3?(p[1]>1.24?'upperback':'lowerback'):'lats');
+    E([0,1.11,0],[.135,.13,.095],(p,n)=>n[2]<-.3?'lowerback':'abs');
+    E([0,.955,-.005],[.155,.1,.105],(p,n)=>n[2]<-.2?'glutes':N_);
     for(const s of[-1,1]){
-      ell([s*.08,.9,-.06],[.085,.09,.07],260,(p,d)=>d[2]<0?'glutes':N_);
-      ell([s*.205,1.44,0],[.075,.07,.078],260,()=> 'delts');
-      cap([s*.235,1.41,0],[s*.275,1.15,0],.05,.044,340,(p,d)=>d[2]>.05?'biceps':'triceps');
-      cap([s*.278,1.13,.005],[s*.305,.9,.035],.042,.03,250,()=> 'forearms');
-      ell([s*.312,.845,.035],[.026,.048,.02],70,()=>N_);
-      cap([s*.09,.88,0],[s*.1,.5,.012],.078,.052,700,(p,d)=>d[2]>-.15?'quads':'hamstrings');
-      cap([s*.1,.48,.012],[s*.1,.08,-.01],.048,.03,420,(p,d,t)=>d[2]<-.05&&t<.6?'calves':N_);
-      ell([s*.1,.03,.04],[.035,.025,.085],90,()=>N_);
+      // traps / upper back / lats / erectors
+      E([s*.085,1.5,-.035],[.105,.05,.065],'traps');
+      E([s*.07,1.4,-.07],[.085,.085,.045],'upperback');
+      E([s*.115,1.29,-.035],[.075,.15,.075],'lats');
+      E([s*.035,1.12,-.075],[.035,.11,.035],'lowerback');
+      // chest & abs
+      E([s*.083,1.385,.07],[.1,.072,.055],'chest');
+      for(const y of[1.255,1.185,1.115])E([s*.036,y,.09],[.034,.031,.024],'abs');
+      E([s*.032,1.04,.075],[.034,.045,.028],'abs');
+      E([s*.115,1.13,.02],[.04,.09,.07],'abs'); // obliques
+      // shoulders & arms
+      E([s*.215,1.435,0],[.072,.078,.078],'delts');
+      T([s*.228,1.42,-.005],[s*.252,1.15,.005],.043,.037,byN('biceps','triceps','triceps'));
+      E([s*.245,1.285,.03],[.044,.082,.046],'biceps');
+      E([s*.247,1.3,-.028],[.05,.1,.048],'triceps');
+      T([s*.255,1.14,.008],[s*.282,.89,.035],.044,.027,'forearms');
+      E([s*.262,1.075,.018],[.044,.062,.044],'forearms');
+      E([s*.287,.835,.035],[.026,.055,.018],N_);
+      // hips, legs
+      E([s*.078,.92,-.05],[.083,.09,.058],'glutes');
+      T([s*.095,.88,0],[s*.1,.5,.012],.075,.05,byN('quads','hamstrings','quads'));
+      E([s*.097,.73,.045],[.06,.165,.055],'quads');
+      E([s*.138,.71,.0],[.045,.16,.06],'quads');
+      E([s*.062,.585,.03],[.043,.07,.043],'quads');
+      E([s*.095,.71,-.045],[.062,.165,.055],'hamstrings');
+      E([s*.1,.485,.02],[.045,.045,.045],N_);
+      T([s*.1,.47,.0],[s*.1,.075,-.01],.045,.027,byN(N_,'calves'));
+      E([s*.1,.375,-.04],[.05,.1,.048],'calves');
+      E([s*.1,.035,.035],[.034,.03,.088],N_);
+    }
+    const inside=(q,p,e)=>{if(q.k==='e'){const a=(p[0]-q.c[0])/q.r[0],b=(p[1]-q.c[1])/q.r[1],c=(p[2]-q.c[2])/q.r[2];return a*a+b*b+c*c<1-e}
+      const d=[q.b[0]-q.a[0],q.b[1]-q.a[1],q.b[2]-q.a[2]],L=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];
+      let t=((p[0]-q.a[0])*d[0]+(p[1]-q.a[1])*d[1]+(p[2]-q.a[2])*d[2])/L;if(t<0||t>1)return false;
+      const r=q.r0+(q.r1-q.r0)*t,dx=(p[0]-q.a[0]-d[0]*t)/q.sx,dy=p[1]-q.a[1]-d[1]*t,dz=(p[2]-q.a[2]-d[2]*t)/q.sz;return dx*dx+dy*dy+dz*dz<r*r*(1-e)*(1-e)};
+    const P=[],DENS=7000;
+    for(const q of prims){
+      let area;if(q.k==='e'){const[a,b,c]=q.r,pp=1.6;area=4*Math.PI*Math.pow((Math.pow(a*b,pp)+Math.pow(a*c,pp)+Math.pow(b*c,pp))/3,1/pp)}
+      else{const d=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1],q.b[2]-q.a[2]);area=Math.PI*(q.r0+q.r1)*d}
+      const n=Math.round(area*DENS);
+      for(let i=0;i<n;i++){let p,nm;
+        if(q.k==='e'){const u=R()*2-1,th=R()*Math.PI*2,w=Math.sqrt(1-u*u),dd=[w*Math.cos(th),u,w*Math.sin(th)];
+          p=[q.c[0]+dd[0]*q.r[0],q.c[1]+dd[1]*q.r[1],q.c[2]+dd[2]*q.r[2]];
+          nm=[dd[0]/q.r[0],dd[1]/q.r[1],dd[2]/q.r[2]]}
+        else{const t=R(),th=R()*Math.PI*2,r=q.r0+(q.r1-q.r0)*t,cx=Math.cos(th),cz=Math.sin(th);
+          p=[q.a[0]+(q.b[0]-q.a[0])*t+cx*r*q.sx,q.a[1]+(q.b[1]-q.a[1])*t,q.a[2]+(q.b[2]-q.a[2])*t+cz*r*q.sz];nm=[cx,0,cz]}
+        const ln=Math.hypot(nm[0],nm[1],nm[2]);nm=nm.map(v=>v/ln);
+        let hidden=false;for(const o of prims){if(o!==q&&inside(o,p,.04)){hidden=true;break}}
+        if(hidden)continue;
+        const lab=typeof q.lab==='function'?q.lab(p,nm):q.lab;
+        P.push([p[0],Math.round(p[1]/.009)*.009+(R()-.5)*.0015,p[2],lab,nm]);
+      }
     }
     P.sort((a,b)=>GROUPS.indexOf(a[3])-GROUPS.indexOf(b[3]));
     N=P.length;X=new Float32Array(N);Y=new Float32Array(N);Z=new Float32Array(N);G=new Uint8Array(N);
+    NX=new Float32Array(N);NY=new Float32Array(N);NZ=new Float32Array(N);
     PX=new Float32Array(N);PY=new Float32Array(N);PZ=new Float32Array(N);ranges=[];
-    P.forEach((p,i)=>{X[i]=p[0];Y[i]=p[1];Z[i]=p[2];G[i]=GROUPS.indexOf(p[3])});
+    P.forEach((p,i)=>{X[i]=p[0];Y[i]=p[1];Z[i]=p[2];G[i]=GROUPS.indexOf(p[3]);NX[i]=p[4][0];NY[i]=p[4][1];NZ[i]=p[4][2]});
     GROUPS.forEach((g,gi)=>{let a=-1,b=-1;for(let i=0;i<N;i++)if(G[i]===gi){if(a<0)a=i;b=i+1}ranges.push([a,b])});
   }
   let canvas,ctx,tip,colors=[],scores={},angle=.6,drag=null,vel=.45,last=0,hoverG=-1,selG=-1,raf=0,onHover=null,onPick=null;
@@ -406,8 +451,9 @@ const BODY=(()=>{
       for(let i=a;i<b;i++){
         const x=X[i],z=Z[i],y=Y[i],X_=x*c-z*s,Z_=x*s+z*c,k=f/(D-Z_),sx=cx+X_*k,sy=cy-(y-yc)*k;
         PX[i]=sx;PY[i]=sy;PZ[i]=Z_;
-        let depth=(Z_+.22)/.44;depth=depth<0?0:depth>1?1:depth;
-        let al=(neutral?.07:.16)+(neutral?.3:.62)*depth,sz=1.35;
+        const nx=NX[i]*c-NZ[i]*s,nz=NX[i]*s+NZ[i]*c,ny=NY[i];
+        const lit=Math.max(0,nx*-.42+ny*.5+nz*.76),rim=Math.pow(1-Math.abs(nz),3)*.55,face=nz>0?1:.12;
+        let al=((neutral?.05:.1)+(neutral?.4:.85)*lit+rim*(neutral?.35:.7))*face,sz=1.3;
         const ds=Math.abs(y-scanY);
         if(ds<.03){al=Math.min(1,al+.55*(1-ds/.03));sz=2}
         if(hl){al=Math.min(1,al+.35);sz=1.8}
@@ -416,7 +462,7 @@ const BODY=(()=>{
     }
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
-  return {mount,get count(){return N}};
+  return {mount,get count(){return N},set angle(v){angle=v},set spin(v){vel=v}};
 })();
 
 /* ===== body scan section ===== */
@@ -584,6 +630,54 @@ progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))],none=!lift
     <div class="grid g2"><div><h3>Estimated max (${unit()})</h3>${lineChart(maxPts,{fmtY:v=>Math.round(v)})}</div><div><h3>Percentile</h3>${lineChart(pctPts,{fmtY:v=>ord(v),color:'#4fe3a1'})}</div></div></div>
    <div class="panel"><h3>Training calendar · 18 weeks</h3>${heatmap(S.logs)}</div>`},
 
+about(){const rows=TIERS.map((t,i)=>`<tr><td><span class="chip">${emblem(t,22).replace('class="emblem"','')} ${t.n}</span></td><td class="num">${t.min}${TIERS[i+1]?'–'+TIERS[i+1].min:'+'}</td></tr>`).join('');
+  const hits=Object.entries(HITS).map(([k,m])=>`<tr><td>${esc(LIFTS[k][0])}</td><td>${Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([g,w])=>`${MNAME[g]} <span class="muted mono">${w}</span>`).join(', ')}</td></tr>`).join('');
+  const bw=S.me.bw,ex=STD['bench-press'],L=stdAt('bench-press',bw);
+  return `<div class="about">
+  <div class="panel"><h2>How RANKED works</h2>
+   <p>You log your hardest set for a lift. RANKED estimates your one-rep max, compares it to how strong other lifters at your bodyweight are, and turns that into a percentile and a rank. Everything below is exactly what the site calculates, so you can check the maths yourself.</p></div>
+
+  <div class="panel"><h3>1 · Estimated one-rep max (1RM)</h3>
+   <p>Your set is converted to an estimated 1RM with the <b>Epley formula</b> (Boyd Epley, 1985):</p>
+   <div class="formula">1RM = weight × (1 + reps ÷ 30)</div>
+   <p>Example: 190 lb × 8 reps → 190 × (1 + 8/30) = <b>241 lb</b>. A single rep counts as the weight itself.</p>
+   <ul><li>It's most accurate for sets of about 2–10 reps. Above ~12 reps it starts to guess high or low, so log heavy sets for the best number.</li>
+   <li><b>Pull-ups, chin-ups and dips</b> move your bodyweight too, so RANKED uses <code>(bodyweight + added) × (1 + reps/30) − bodyweight</code>, the added-weight 1RM those standards are written in.</li>
+   <li><b>Dumbbell lifts</b> are per dumbbell (one hand), matching how the standards are measured.</li></ul></div>
+
+  <div class="panel"><h3>2 · Strength standards &amp; percentiles</h3>
+   <p>Standards come from <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener">Strength Level</a>, built from lifts logged by its users. For each lift and bodyweight they give five levels, each meaning you're stronger than a set share of lifters:</p>
+   <table style="max-width:420px"><tr><th>Level</th><th class="num">Stronger than</th></tr>${LEVELS.map((l,i)=>`<tr><td><span class="lvl" style="color:${LCOL[i]}">${l}</span></td><td class="num">${PCT[i]}%</td></tr>`).join('')}</table>
+   <ul><li>RANKED stores each lift's table at 130, 150, 170, 190 and 210 lb bodyweight and <b>interpolates in a straight line</b> for your exact weight (it uses the nearest end below 130 or above 210).</li>
+   <li>Between two levels, your percentile is interpolated in a straight line too. Example at your ${W(bw)} ${unit()}: bench Intermediate is ${W(L[2])} and Advanced is ${W(L[3])}, so a 1RM exactly halfway sits at the 65th percentile.</li>
+   <li>Below Beginner it scales down toward 0; above Elite it curves toward (never past) 99.9.</li></ul></div>
+
+  <div class="panel"><h3>3 · Overall rank &amp; tiers</h3>
+   <p>Your overall percentile is a <b>weighted average of your lift percentiles</b>, best lift first, with weights 1, 1/1.15, 1/1.3, 1/1.45… so one untrained accessory doesn't sink you, but you can't hide a weak lift completely either.</p>
+   <div class="formula">overall = Σ pctᵢ·wᵢ ÷ Σ wᵢ,  wᵢ = 1 ÷ (1 + 0.15·i)</div>
+   <p>That percentile maps to a tier. Each tier is split into three divisions (III → II → I):</p>
+   <table style="max-width:420px"><tr><th>Tier</th><th class="num">Overall percentile</th></tr>${rows}</table></div>
+
+  <div class="panel"><h3>4 · Body scan</h3>
+   <p>Each muscle's rank is a weighted average of the lifts that train it. A lift's weight is its involvement squared, so main movers count far more than helpers. A muscle only gets a rank once you've logged a lift that works it significantly (involvement 0.5 or more). Core and calves have no strength standards, so they stay unranked.</p>
+   <details><summary class="muted" style="cursor:pointer;margin-bottom:8px">Show the full lift → muscle table</summary><div style="overflow:auto"><table><tr><th>Lift</th><th>Muscles (involvement 0–1)</th></tr>${hits}</table></div></details></div>
+
+  <div class="panel"><h3>5 · Things to keep in mind</h3>
+   <ul><li><b>Who you're compared to:</b> people who log lifts on Strength Level, so gym-goers, not the general population. Against everyone your age you'd rank much higher.</li>
+   <li><b>Men's standards only</b> for now.</li>
+   <li><b>Machines vary.</b> Stack weights differ between brands, so machine lifts are rougher than barbell lifts.</li>
+   <li>The curve on "where you stand" is an illustration (a bell curve) to show your position, not a real distribution of lifters.</li>
+   <li>Not medical or coaching advice. Lift with good form and don't max out without a spotter.</li></ul></div>
+
+  <div class="panel"><h3>6 · Your data</h3>
+   <p>Your lifts are saved in this browser only (use Export on the Log page to back up). Share links put your name, bodyweight and best estimated maxes in the link itself. If the global leaderboard is on and you leave "Show me on the global board" ticked, that same name, bodyweight and best maxes are stored on the board's database. Nothing else is sent anywhere.</p></div>
+
+  <div class="panel"><h3>Credits</h3>
+   <ul><li>Strength standards: <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener">Strength Level</a></li>
+   <li>1RM formula: Epley, B. (1985). <i>Poundage Chart</i>. Boyd Epley Workout, Lincoln, NE.</li>
+   <li>Fonts: Big Shoulders Display, Inter and IBM Plex Mono, via Google Fonts</li>
+   <li>Design &amp; build: <a href="https://amak.ca" target="_blank" rel="noopener">Adam Mak</a>, with Claude</li></ul></div>
+  </div>`},
 board(){const mine=myCard(),global=!!BOARD.url;
   if(global&&GLOBAL==null&&!GLOBAL_ERR)loadGlobal();
   let src=global&&GLOBAL?GLOBAL.map(g=>({...g,me:g.pid===S.id})):[...(S.friends||[])];
