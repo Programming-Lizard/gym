@@ -6,151 +6,151 @@
 <title>RANKED — how strong are you, really?</title>
 <meta name="description" content="Log your lifts, see your strength percentile and rank, compare with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0a09;--ink:#f3efe6;--mut:#8f887c;--line:rgba(243,239,230,.09);--panel:#141210;--panel2:#1b1815;
-  --hot:#ff5a1f;--hot2:#ffb21f;--good:#4fe3a1;--bad:#ff4766;
-  --disp:"Big Shoulders Display",Impact,sans-serif;--sans:"Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --bg:#16171b;--panel:#1d1e23;--panel2:#222329;--line:#2c2e35;--line2:#383a43;
+  --ink:#ecebe6;--mut:#8f9198;--dim:#5d5f67;
+  --red:#e2493b;--blue:#4a74e8;--yellow:#f0c33c;--green:#43b582;
+  --hot:var(--red);--hot2:var(--yellow);--good:var(--green);--bad:var(--red);
+  --disp:"Big Shoulders Display",Impact,sans-serif;--sans:"Barlow",system-ui,sans-serif;--mono:"Barlow",system-ui,sans-serif;
+  --r:10px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-body{background:
-  radial-gradient(1100px 600px at 110% -10%,rgba(255,90,31,.13),transparent 60%),
-  radial-gradient(700px 500px at -10% 30%,rgba(255,178,31,.06),transparent 60%),var(--bg);min-height:100vh}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
-a{color:var(--hot2)}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 80px;position:relative;z-index:1}
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.logo{font:900 30px/1 var(--disp);letter-spacing:1px;display:flex;align-items:center;gap:8px}
-.logo i{display:inline-block;width:14px;height:26px;background:linear-gradient(var(--hot2),var(--hot));transform:skewX(-14deg);border-radius:2px}
-.logo small{font:500 11px var(--mono);color:var(--mut);letter-spacing:2px;margin-left:6px}
+a{color:var(--ink);text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 72px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.logo{font:900 28px/1 var(--disp);letter-spacing:.5px;display:flex;align-items:baseline;gap:10px}
+.logo i{display:none}
+.logo small{font:500 13px var(--sans);color:var(--mut);letter-spacing:0}
 .sp{flex:1}
-nav{display:flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px;background:rgba(255,255,255,.02)}
-nav button{border:0;background:none;padding:7px 15px;border-radius:999px;cursor:pointer;color:var(--mut);font:600 13px var(--sans)}
-nav button.on{background:var(--ink);color:#0b0a09}
-.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
-h2{font:800 26px/1 var(--disp);letter-spacing:.5px;text-transform:uppercase;margin:0 0 12px}
-h3{font:600 11px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
-.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+nav{display:flex;gap:4px}
+@media(max-width:640px){header{gap:8px}nav{width:100%;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap}}
+nav button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--mut);font:500 15px var(--sans);border-radius:6px}
+nav button:hover{color:var(--ink);background:var(--panel)}
+nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);border-radius:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px;position:relative}
+h2{font:600 22px/1.2 var(--sans);letter-spacing:-.2px;margin:0 0 14px}
+h3{font:600 15px/1.3 var(--sans);color:var(--ink);margin:0 0 12px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-label{display:flex;flex-direction:column;gap:4px;font:500 11px var(--mono);color:var(--mut);letter-spacing:1px;text-transform:uppercase}
-input,select{background:#0e0d0b;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:500 15px var(--sans);outline:none;min-width:0}
-input:focus,select:focus{border-color:var(--hot)}
-.btn{border:0;background:linear-gradient(135deg,var(--hot2),var(--hot));color:#1a0b03;font:800 15px var(--disp);letter-spacing:1px;text-transform:uppercase;padding:11px 18px;border-radius:10px;cursor:pointer}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
-.btn.sm{padding:7px 12px;font-size:13px}
-.muted{color:var(--mut)}.fine{font-size:12px;color:var(--mut);margin:10px 0 0}
-.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:13px}.x:hover{color:var(--bad)}
-.mono{font-family:var(--mono)}
-/* hero rank */
-.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px}
+label{display:flex;flex-direction:column;gap:5px;font:500 14px var(--sans);color:var(--mut)}
+input,select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;font:400 16px var(--sans);outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--mut)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px var(--sans);padding:10px 18px;border-radius:8px;cursor:pointer}
+.btn:hover{background:#fff}
+.btn.ghost{background:none;border-color:var(--line2);color:var(--ink)}.btn.ghost:hover{border-color:var(--mut);background:var(--panel2)}
+.btn.sm{padding:7px 13px;font-size:14px}
+.muted{color:var(--mut)}.fine{font-size:14px;color:var(--mut);margin:12px 0 0;max-width:72ch}
+.x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px}.x:hover{color:var(--red)}
+.mono{font-family:var(--sans)}
+/* hero (kept) */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;padding:28px}
 @media(max-width:640px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.emblem{width:170px;height:190px;filter:drop-shadow(0 18px 40px var(--glow,rgba(255,90,31,.35)))}
-.tier{font:900 64px/.9 var(--disp);text-transform:uppercase;letter-spacing:1px;margin:0}
-.tierSub{font:600 12px var(--mono);letter-spacing:2px;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
-.big{font:900 22px var(--disp);letter-spacing:.5px}
-.prog{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:10px 0 6px}
+.emblem{width:170px;height:190px}
+.tier{font:900 68px/.9 var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:0}
+.tierSub{font:500 15px var(--sans);color:var(--mut);margin-bottom:6px}
+.big{font:600 20px var(--sans)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 8px;max-width:520px}
 .prog i{display:block;height:100%;border-radius:99px}
-.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
-.stat .k{font:500 10px var(--mono);letter-spacing:1.6px;color:var(--mut);text-transform:uppercase}
-.stat .v{font:800 30px/1.1 var(--disp)}
-/* lift cards */
-.lifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.lift{background:#100f0d;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .15s,transform .15s}
-.lift:hover,.lift.sel{border-color:rgba(255,90,31,.6);transform:translateY(-1px)}
-.lift .t{display:flex;align-items:baseline;gap:8px}
-.lift .n{font:700 14px var(--sans)}
-.lift .p{font:900 38px/1 var(--disp);margin:8px 0 2px}
-.lift .p small{font:600 13px var(--mono);color:var(--mut);margin-left:4px}
-.lvl{display:inline-block;font:600 10px var(--mono);letter-spacing:1.4px;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid currentColor}
-.ticks{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#3a332b,#6e5a3e 30%,#c47a2a 60%,#ff5a1f 85%,#ffd34a);margin:12px 0 4px}
-.ticks b{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px #100f0d;transform:translateX(-2px)}
-.ticks u{position:absolute;top:0;width:1px;height:8px;background:rgba(0,0,0,.5)}
-.lift .next{font-size:12px;color:var(--mut)}
-/* table */
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font:500 10px var(--mono);letter-spacing:1.4px;color:var(--mut);text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:9px 8px;border-bottom:1px solid var(--line)}
-td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
-tr.me td{background:rgba(255,90,31,.07)}
-.rk{font:900 20px var(--disp);color:var(--mut);width:40px}
-.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--sans)}
-.chip svg{width:22px;height:24px}
-/* badges */
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.badge{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#100f0d}
-.badge .i{font-size:28px;line-height:1;filter:grayscale(1);opacity:.35}
-.badge b{display:block;font:800 16px var(--disp);letter-spacing:.5px;text-transform:uppercase;margin-top:6px;color:var(--mut)}
-.badge span{font-size:11.5px;color:var(--mut)}
-.badge.got{border-color:rgba(255,178,31,.45);background:linear-gradient(180deg,rgba(255,178,31,.08),#100f0d)}
-.badge.got .i{filter:none;opacity:1}.badge.got b{color:var(--ink)}
+.stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:18px}
+.stat .k{font:500 14px var(--sans);color:var(--mut)}
+.stat .v{font:800 34px/1.05 var(--disp)}
+/* lifts: one ranked list */
+.lifts{display:flex;flex-direction:column}
+.lift{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) 72px;grid-template-areas:"t bar p" "set next p";column-gap:22px;row-gap:2px;
+  align-items:center;padding:12px 10px;border-top:1px solid var(--line);cursor:pointer;border-radius:0}
+.lift:first-child{border-top:0}
+.lift:hover{background:var(--panel2)}
+.lift.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--ink)}
+.lift .t{grid-area:t;display:flex;align-items:baseline;gap:10px;min-width:0}
+.lift .t .sp{display:none}
+.lift .n{font:600 16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lift .p{grid-area:p;font:800 30px/1 var(--disp);text-align:right;margin:0}
+.lift .p small{display:block;font:500 12px var(--sans);color:var(--mut);margin-top:2px}
+.lift>.muted{grid-area:set;font-size:13.5px!important}
+.lift .ticks{grid-area:bar;margin:0}
+.lift .next{grid-area:next;font-size:13.5px;color:var(--mut)}
+@media(max-width:640px){.lift{grid-template-columns:1fr 64px;grid-template-areas:"t p" "bar p" "set set" "next next"}}
+.lvl{display:inline-flex;align-items:center;gap:6px;font:500 13.5px var(--sans);white-space:nowrap}
+.lvl::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.ticks{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#3a3c44 0 20%,#4a4c55 20% 50%,#5d606b 50% 80%,#747784 80%);margin:12px 0 4px}
+.ticks b{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
+.ticks u{position:absolute;top:0;width:2px;height:6px;background:var(--panel)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:500 13.5px var(--sans);color:var(--mut);text-align:left;padding:8px;border-bottom:1px solid var(--line2)}
+td{padding:11px 8px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.me td{background:rgba(236,235,230,.04)}tr.me td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.rk{font:800 22px var(--disp);color:var(--mut);width:40px}
+.chip{display:inline-flex;align-items:center;gap:7px;font:600 14.5px var(--sans);white-space:nowrap}
+.chip svg{width:20px;height:22px;filter:none}
+/* badges: plate medallions */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 18px}
+.badge{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 0}
+.badge .i{grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);letter-spacing:.3px;
+  color:var(--dim);border:2px solid var(--line2);background:var(--bg)}
+.badge b{font:600 15px var(--sans);color:var(--mut);align-self:end}.badge span{align-self:start}
+.badge span{font-size:13px;color:var(--dim);line-height:1.3}
+.badge.got .i{color:var(--bg);background:var(--yellow);border-color:var(--yellow);box-shadow:inset 0 0 0 4px var(--yellow),inset 0 0 0 6px rgba(0,0,0,.25)}
+.badge.got b{color:var(--ink)}.badge.got span{color:var(--mut)}
 svg.chart{width:100%;height:auto;display:block}
-.empty{padding:26px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
-.combo{position:relative}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#0b0a09;font:700 14px var(--sans);padding:10px 16px;border-radius:10px;transition:.25s;z-index:9}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:var(--r)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;background:var(--ink);color:var(--bg);font:600 15px var(--sans);padding:10px 16px;border-radius:8px;transition:.2s;z-index:9}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.banner{border:1px solid rgba(255,178,31,.35);background:rgba(255,178,31,.07);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.onb{max-width:520px;margin:40px auto;text-align:center}
-.onb h1{font:900 76px/.88 var(--disp);text-transform:uppercase;margin:0 0 14px}
-.onb h1 em{font-style:normal;background:linear-gradient(90deg,var(--hot2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
-.onb .row{justify-content:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font:600 13px var(--sans)}
-.seg button.on{background:var(--ink);color:#0b0a09}
-.scanwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.banner{border:1px solid var(--line2);background:var(--panel);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;color:var(--mut);font:500 14px var(--sans)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+/* body scan */
+.scanwrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:820px){.scanwrap{grid-template-columns:1fr}}
-.anat{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:22px 14px 16px;border-radius:14px;overflow:hidden;
-  background:radial-gradient(55% 50% at 50% 45%,rgba(255,90,31,.10),transparent 70%),linear-gradient(180deg,#0d0c0a,#080706);border:1px solid var(--line)}
-.fig{margin:0;text-align:center}.fig svg{width:100%;height:auto;max-height:540px;overflow:visible;animation:breathe 6s ease-in-out infinite}
-.fig:nth-child(2) svg{animation-delay:-3s}
-.fig figcaption{font:500 10px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-top:4px}
-.anat path{stroke:#0b0a09;stroke-width:3;stroke-linejoin:round}
-.anat path.n{fill:#201d1a;stroke:rgba(243,239,230,.16);stroke-width:2.5}
-.anat path.m{fill:var(--c);cursor:pointer;transform-box:fill-box;transform-origin:center;transition:filter .2s,opacity .2s}
-#view.anim .anat path.m{animation:mIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
-.anat path.m.nd{fill:#2e2a26;stroke:rgba(243,239,230,.10)}
-.anat path.m.hl{filter:brightness(1.3) drop-shadow(0 0 14px var(--c))}
-.anat path.m.sel,#view.anim .anat path.m.sel{filter:brightness(1.15) drop-shadow(0 0 10px var(--c));animation:pulse 2.6s ease-in-out infinite}
-.anat .legend{grid-column:1/-1;margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font:500 10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
-.anat .legend span{display:inline-flex;align-items:center;gap:5px}.anat .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
-@keyframes mIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@keyframes pulse{50%{filter:brightness(1.45) drop-shadow(0 0 18px var(--c))}}
-@keyframes breathe{50%{transform:scale(1.008) translateY(-2px)}}
-.btip{position:absolute;display:none;pointer-events:none;transform:translate(14px,-50%);background:rgba(11,10,9,.94);border:1px solid var(--line);
-  backdrop-filter:blur(6px);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:2}
-/* site animations */
-#view.anim>*{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
-#view.anim>*:nth-child(2){animation-delay:.06s}#view.anim>*:nth-child(3){animation-delay:.12s}#view.anim>*:nth-child(4){animation-delay:.18s}
-#view.anim>*:nth-child(5){animation-delay:.24s}#view.anim>*:nth-child(n+6){animation-delay:.3s}
-@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.emblem{animation:float 5.5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px) rotate(-1deg)}}
-.tier{background-size:200% 100%!important;animation:sheen 6s linear infinite}@keyframes sheen{to{background-position:-200% 0}}
-#view.anim .prog i,#view.anim .bar i{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0!important}}
-#view.anim .ticks b{animation:pop .8s .3s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{from{transform:translateX(-2px) scaleY(0)}}
-#view.anim .lift{animation:up .5s .2s cubic-bezier(.2,.8,.2,1) both}
-.badge.got{animation:glowb 3s ease-in-out infinite}@keyframes glowb{50%{box-shadow:0 0 22px -6px rgba(255,178,31,.55)}}
-#view.anim tr{animation:up .45s .15s cubic-bezier(.2,.8,.2,1) both}
-.logo i{animation:bar 2.4s ease-in-out infinite}@keyframes bar{50%{transform:skewX(-14deg) scaleY(.75)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.mlist{display:flex;flex-direction:column;gap:4px}
-.mrow{display:grid;grid-template-columns:96px 1fr 92px;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13.5px}
-.mrow:hover,.mrow.hl,.mrow.sel{background:rgba(255,255,255,.045)}
-.mrow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.mrow .bar i{display:block;height:100%;border-radius:9px}
-.mrow .lbl{font:600 11px var(--mono);text-align:right;letter-spacing:.5px}
-.mdetail{margin-top:10px;padding:12px;border-radius:12px;background:#0f0e0c;border:1px solid var(--line);font-size:13.5px}
-.foot{margin-top:26px;text-align:center;font-size:12px;color:var(--mut)}.foot a{color:var(--mut)}
-.about h2{margin-top:6px}.about p,.about li{color:#cfc8bb;font-size:14.5px}.about code{font-family:var(--mono);background:#0e0d0b;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:var(--ink)}
-.formula{font:600 17px var(--mono);background:#0e0d0b;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;color:var(--ink);overflow:auto}
-.tag{display:inline-block;font:600 10px var(--mono);letter-spacing:.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:4px;text-decoration:none;vertical-align:1px}
-.tag.ok{color:var(--good);border-color:rgba(79,227,161,.4)}.tag.bad{color:var(--bad);border-color:rgba(255,71,102,.4)}
-.vote{display:inline-flex;gap:4px}.vote button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 8px;cursor:pointer;font:500 12px var(--mono);color:var(--mut)}
-.vote button.on{border-color:rgba(79,227,161,.6);color:var(--good);background:rgba(79,227,161,.08)}.vote button.on.bad{border-color:rgba(255,71,102,.6);color:var(--bad);background:rgba(255,71,102,.08)}
-tr.sus td{background:rgba(255,71,102,.04)}.adminp{border-color:rgba(255,178,31,.35)}
+.anat{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:18px 12px 14px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line)}
+.fig{margin:0;text-align:center}.fig svg{width:100%;height:auto;max-height:520px;display:block;margin:auto}
+.fig figcaption{font:500 13px var(--sans);color:var(--mut);margin-top:6px}
+.anat path{stroke:var(--bg);stroke-width:3;stroke-linejoin:round}
+.anat path.n{fill:#25262c;stroke:#30323a;stroke-width:2.5}
+.anat path.m{fill:var(--c);fill-opacity:.9;cursor:pointer;transition:fill-opacity .12s}
+.anat path.m.nd{fill:#2c2e35;fill-opacity:1;stroke:#373942}
+.anat path.m.hl{fill-opacity:1;stroke:var(--ink);stroke-width:5}
+.anat path.m.sel{fill-opacity:1;stroke:var(--ink);stroke-width:7}
+.anat .legend{grid-column:1/-1;margin-top:12px;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font:500 13px var(--sans);color:var(--mut)}
+.anat .legend span{display:inline-flex;align-items:center;gap:6px}.anat .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.btip{position:absolute;display:none;pointer-events:none;transform:translate(14px,-50%);background:var(--panel2);border:1px solid var(--line2);
+  border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.4;white-space:nowrap;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:100px 1fr 104px;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:15px}
+.mrow:hover,.mrow.hl{background:var(--panel2)}.mrow.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--ink)}
+.mrow .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.mrow .bar i{display:block;height:100%;border-radius:9px;box-shadow:none!important}
+.mrow .lbl{font:600 13px var(--sans);text-align:right}
+.mdetail{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--panel2);border:1px solid var(--line);font-size:15px}
+/* tags & votes */
+.tag{display:inline-block;font:500 12.5px var(--sans);padding:1px 7px;border-radius:5px;border:1px solid var(--line2);color:var(--mut);margin-left:6px;text-decoration:none;vertical-align:1px}
+.tag.ok{color:var(--green);border-color:rgba(67,181,130,.45)}.tag.bad{color:var(--red);border-color:rgba(226,73,59,.45)}
+.vote{display:inline-flex;gap:4px}.vote button{border:1px solid var(--line2);background:none;border-radius:6px;padding:4px 9px;cursor:pointer;font:500 13.5px var(--sans);color:var(--mut)}
+.vote button:hover{color:var(--ink);border-color:var(--mut)}
+.vote button.on{border-color:var(--green);color:var(--green)}.vote button.on.bad{border-color:var(--red);color:var(--red)}
+tr.sus td{background:rgba(226,73,59,.05)}.adminp{border-color:rgba(240,195,60,.35)}
 @media(max-width:640px){.hide-sm{display:none}}
+.foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.foot a{color:var(--mut)}
+.about p,.about li{color:#c9c8c3;font-size:16px;max-width:72ch}.about li{margin:4px 0}
+.about code{font:500 14px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-radius:5px}
+.formula{font:500 17px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow:auto}
+details summary{cursor:pointer}
+/* one orchestrated moment: on opening a view, the muscles fill in and the rank bar grows */
+#view{transition:opacity .15s}
+#view.anim .anat path.m{animation:mIn .45s ease-out both;animation-delay:var(--d)}
+#view.anim .prog i,#view.anim .mrow .bar i{animation:grow .9s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes mIn{from{fill-opacity:0}}
+@keyframes grow{from{width:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -177,7 +177,7 @@ const STD={"bench-press":{"130":[80,114,156,205,258],"150":[99,137,183,236,292],
 const BWS=[130,150,170,190,210];
 const PCT=[5,20,50,80,95];
 const LEVELS=['Beginner','Novice','Intermediate','Advanced','Elite'];
-const LCOL=['#8f887c','#c9b38a','#ffb21f','#ff5a1f','#ff3d8b'];
+const LCOL=['#8f9198','#43b582','#f0c33c','#4a74e8','#e2493b'];
 
 /* lift catalog: slug -> [name, group, kind]   kind: 'bw' = added weight on top of bodyweight, 'db' = per dumbbell */
 const LIFTS={
@@ -208,7 +208,7 @@ const DIV=['III','II','I'];
 
 /* ===== leaderboard backend (optional). Fill these in to turn on the shared board. ===== */
 const BOARD={form:'https://docs.google.com/forms/d/e/1FAIpQLScsPoQ_2dLXYrSSsGG2ztSDld3C4ysLsl8ISCAlIYN-5elORQ/formResponse',entry:'entry.235897057',
-  csv:'https://docs.google.com/spreadsheets/d/1LcSJjIJspnf3alSZJRxfLeO9ITeJeVa1QBG2Y_26AsQ/gviz/tq?tqx=out:csv&gid=571910731',admin:''}; // Google Form formResponse URL, its answer field id, and the responses sheet as CSV
+  csv:'https://docs.google.com/spreadsheets/d/1LcSJjIJspnf3alSZJRxfLeO9ITeJeVa1QBG2Y_26AsQ/gviz/tq?tqx=out:csv&gid=571910731',admin:'BL0LZ0lMBcs/Z1gPJd9py3qPbowjva6nhkptuPYdf1cHqe31dSIbQ6zO/Z0tOZA2lB58zncHg+ceRDYPDdlbrV0='}; // Google Form formResponse URL, its answer field id, and the responses sheet as CSV
 let GLOBAL=null,GLOBAL_ERR=null;
 
 /* ===== storage ===== */
@@ -274,7 +274,7 @@ function emblem(t,size=170){const id='e'+(++_g),[a,b]=t.c;
     <rect x="-52" y="-14" width="8" height="28" rx="2"/><rect x="44" y="-14" width="8" height="28" rx="2"/></g>
   ${[...Array(pips)].map((_,i)=>`<path transform="translate(${85+(i-(pips-1)/2)*20} 146)" d="M-7 -4 L0 -10 L7 -4 L7 2 L0 -4 L-7 2Z" fill="#0b0a09" fill-opacity=".7"/>`).join('')}
   </svg>`}
-function bellChart(p,color='#ff5a1f'){ // normal-ish curve with you marked
+function bellChart(p,color='#e2493b'){ // normal-ish curve with you marked
   const Wd=600,H=150,pad=18;const z=x=>{ // percentile -> z via approx inverse
     const q=Math.min(.999,Math.max(.001,x/100));const a=[-39.696830,220.946098,-275.928510,138.357751,-30.664798,2.506628],b=[-54.476098,161.585836,-155.698979,66.801311,-13.280681],c=[-.007784894,-.32239645,-2.400758,-2.549732,4.374664,2.938163],d=[.007784695,.32246712,2.445134,3.754408];
     let r;if(q<.02425){const t=Math.sqrt(-2*Math.log(q));return(((((c[0]*t+c[1])*t+c[2])*t+c[3])*t+c[4])*t+c[5])/((((d[0]*t+d[1])*t+d[2])*t+d[3])*t+1)}
@@ -290,8 +290,8 @@ function bellChart(p,color='#ff5a1f'){ // normal-ish curve with you marked
    ${has?`<path d="${fill}" fill="url(#bf)"/>`:''}<path d="${d}" fill="none" stroke="rgba(243,239,230,.35)" stroke-width="1.5"/>
    ${has?`<line x1="${X(zz)}" x2="${X(zz)}" y1="${Y(zz)-8}" y2="${H-24}" stroke="${color}" stroke-width="2.5"/>
    <circle cx="${X(zz)}" cy="${Y(zz)}" r="6" fill="${color}" stroke="#0b0a09" stroke-width="2"/>
-   <text x="${Math.min(Wd-60,Math.max(60,X(zz)))}" y="${Math.max(14,Y(zz)-16)}" text-anchor="middle" fill="#f3efe6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600">YOU · ${ord(p)}</text>`:`<text x="${Wd-14}" y="40" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="12">log it to see where you land</text>`}
-   ${[['weaker',-2.4],['average',0],['stronger',2.4]].map(([t,v])=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${t}</text>`).join('')}
+   <text x="${Math.min(Wd-60,Math.max(60,X(zz)))}" y="${Math.max(14,Y(zz)-16)}" text-anchor="middle" fill="#ecebe6" font-family="Barlow,sans-serif" font-size="12" font-weight="600">You: ${ord(p)}</text>`:`<text x="${Wd-14}" y="40" text-anchor="end" fill="#8f9198" font-family="Barlow,sans-serif" font-size="12">log it to see where you land</text>`}
+   ${[['weaker',-2.4],['average',0],['stronger',2.4]].map(([t,v])=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#8f9198" font-family="Barlow,sans-serif" font-size="11">${t}</text>`).join('')}
   </svg>`}
 function radar(gs){const C=150,R=105,n=GROUPS.length;
   const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v,C+Math.sin(a)*R*v]};
@@ -300,19 +300,19 @@ function radar(gs){const C=150,R=105,n=GROUPS.length;
   return `<svg class="chart" viewBox="-40 -10 380 320" style="max-width:360px;margin:auto">
    ${[.2,.5,.8,1].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="rgba(243,239,230,${v===1?.18:.08})"/>`).join('')}
    ${GROUPS.map((_,i)=>{const[x,y]=pt(i,1);return`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="rgba(243,239,230,.08)"/>`}).join('')}
-   <polygon points="${poly}" fill="rgba(255,90,31,.25)" stroke="#ff5a1f" stroke-width="2" stroke-linejoin="round"/>
-   ${GROUPS.map((g,i)=>{const[x,y]=pt(i,1.2),v=gs[g];return`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="${v==null?'#5a544b':'#f3efe6'}" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="15">${g.toUpperCase()}</text>
-     <text x="${x}" y="${y+15}" text-anchor="middle" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="10">${v==null?'—':ord(v)}</text>`}).join('')}
+   <polygon points="${poly}" fill="rgba(74,116,232,.22)" stroke="#4a74e8" stroke-width="2" stroke-linejoin="round"/>
+   ${GROUPS.map((g,i)=>{const[x,y]=pt(i,1.2),v=gs[g];return`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="${v==null?'#5d5f67':'#ecebe6'}" font-family="Barlow,sans-serif" font-weight="600" font-size="14">${g}</text>
+     <text x="${x}" y="${y+15}" text-anchor="middle" fill="#8f9198" font-family="Barlow,sans-serif" font-size="10">${v==null?'—':ord(v)}</text>`}).join('')}
   </svg>`}
-function lineChart(pts,{color='#ff5a1f',fmtY=v=>Math.round(v),h=170}={}){
+function lineChart(pts,{color='#ecebe6',fmtY=v=>Math.round(v),h=170}={}){
   if(pts.length<2)return `<div class="empty">Log this lift on 2+ days to see the trend.</div>`;
   const Wd=600,H=h,p={l:46,r:14,t:14,b:24},xs=pts.map(q=>new Date(q.x).getTime()),ys=pts.map(q=>q.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(x0===x1)x1++;if(y0===y1){y0--;y1++}
   const pd=(y1-y0)*.15;y0-=pd;y1+=pd;const X=t=>p.l+(t-x0)/(x1-x0)*(Wd-p.l-p.r),Y=v=>p.t+(1-(v-y0)/(y1-y0))*(H-p.t-p.b);
   const d=pts.map((q,i)=>`${i?'L':'M'}${X(xs[i]).toFixed(1)},${Y(q.y).toFixed(1)}`).join(''),id='lc'+(++_g);
   return `<svg class="chart" viewBox="0 0 ${Wd} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-   ${[y0+pd,(y0+y1)/2,y1-pd].map(t=>`<line x1="${p.l}" x2="${Wd-p.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(243,239,230,.07)"/><text x="${p.l-6}" y="${Y(t)+4}" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${esc(fmtY(t))}</text>`).join('')}
-   <text x="${p.l}" y="${H-6}" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${fdate(pts[0].x)}</text><text x="${Wd-p.r}" y="${H-6}" text-anchor="end" fill="#8f887c" font-family="IBM Plex Mono,monospace" font-size="11">${fdate(pts[pts.length-1].x)}</text>
+   ${[y0+pd,(y0+y1)/2,y1-pd].map(t=>`<line x1="${p.l}" x2="${Wd-p.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(243,239,230,.07)"/><text x="${p.l-6}" y="${Y(t)+4}" text-anchor="end" fill="#8f9198" font-family="Barlow,sans-serif" font-size="11">${esc(fmtY(t))}</text>`).join('')}
+   <text x="${p.l}" y="${H-6}" fill="#8f9198" font-family="Barlow,sans-serif" font-size="11">${fdate(pts[0].x)}</text><text x="${Wd-p.r}" y="${H-6}" text-anchor="end" fill="#8f9198" font-family="Barlow,sans-serif" font-size="11">${fdate(pts[pts.length-1].x)}</text>
    <path d="${d}L${X(xs[xs.length-1])},${H-p.b}L${X(xs[0])},${H-p.b}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>
    ${pts.map((q,i)=>`<circle cx="${X(xs[i])}" cy="${Y(q.y)}" r="4" fill="#0b0a09" stroke="${color}" stroke-width="2"><title>${fdate(q.x)}: ${esc(fmtY(q.y))}</title></circle>`).join('')}</svg>`}
 function heatmap(logs){ // last 18 weeks of training days
@@ -320,7 +320,7 @@ function heatmap(logs){ // last 18 weeks of training days
   start.setDate(start.getDate()-((end.getDay()+6)%7)-7*(wk-1));let out='';
   for(let w=0;w<wk;w++)for(let d=0;d<7;d++){const t=new Date(start);t.setDate(t.getDate()+w*7+d);if(t>end)continue;
     const k=t.toISOString().slice(0,10),on=days.has(k),n=logs.filter(l=>l.date===k).length;
-    out+=`<rect x="${w*(cell+gap)}" y="${d*(cell+gap)}" width="${cell}" height="${cell}" rx="3" fill="${on?(n>4?'#ff5a1f':'#ffb21f'):'rgba(243,239,230,.06)'}"><title>${fdate(k)}${on?' · '+n+' lifts':''}</title></rect>`}
+    out+=`<rect x="${w*(cell+gap)}" y="${d*(cell+gap)}" width="${cell}" height="${cell}" rx="3" fill="${on?(n>4?'#43b582':'#2e7a58'):'rgba(236,235,230,.06)'}"><title>${fdate(k)}${on?' · '+n+' lifts':''}</title></rect>`}
   return `<svg class="chart" style="max-width:520px" viewBox="0 0 ${wk*(cell+gap)} ${7*(cell+gap)}">${out}</svg>`}
 
 function ladder(k,x,bw){const L=stdAt(k,bw),kind=LIFTS[k][2],lv=levelOf(k,x.s,bw),r=x.reps,
@@ -377,19 +377,20 @@ const ANAT={"front":[["chest","M272.91 422.84c-18.95-17.19-22-57-12.64-78.79 5.5
 let selM=null;
 function figure(side,mr){const vb=side==='front'?'0 0 724 1448':'724 0 724 1448';let k=0;
   return `<figure class="fig"><svg viewBox="${vb}" aria-label="${side} of body">${ANAT[side].map(([g,d])=>{
-    if(!g)return `<path class="n" d="${d}"/>`;const r=mr[g],t=r.p==null?null:tierOf(r.p),c=t?t.bc:'#3a352f';
+    if(!g)return `<path class="n" d="${d}"/>`;const r=mr[g],t=r.p==null?null:tierOf(r.p),c=t?t.bc:'#2c2e35';
     return `<path class="m ${t?'':'nd'} ${g===selM?'sel':''}" data-m="${g}" style="--c:${c};--d:${(k++)*18}ms" d="${d}"/>`}).join('')}</svg>
     <figcaption>${side}</figcaption></figure>`}
-function scanSection(b,who){const mr=muscleRanks(b),u=MUSCLES.filter(m=>mr[m].p!=null).sort((a,c)=>mr[c].p-mr[a].p),none=MUSCLES.filter(m=>mr[m].p==null);
+let scanArgs=null;
+function scanSection(b,who){scanArgs=[b,who];const mr=muscleRanks(b),u=MUSCLES.filter(m=>mr[m].p!=null).sort((a,c)=>mr[c].p-mr[a].p),none=MUSCLES.filter(m=>mr[m].p==null);
   if(!selM||!MUSCLES.includes(selM))selM=u[u.length-1]||'chest';
   const row=m=>{const r=mr[m],t=r.p==null?null:tierOf(r.p),c=t?t.bc:'#3c3834';
-    return `<div class="mrow ${m===selM?'sel':''}" data-m="${m}"><span>${MNAME[m]}</span><div class="bar"><i style="width:${r.p??0}%;background:${c};box-shadow:0 0 10px ${c}88"></i></div>
-      <span class="lbl" style="color:${t?c:'#5a544b'}">${t?`${t.n.toUpperCase()} ${t.div}`:'NO DATA'}</span></div>`};
+    return `<div class="mrow ${m===selM?'sel':''}" data-m="${m}"><span>${MNAME[m]}</span><div class="bar"><i style="width:${r.p??0}%;background:${c}"></i></div>
+      <span class="lbl" style="color:${t?c:'#5d5f67'}">${t?`${t.n} ${t.div}`:'No data'}</span></div>`};
   const r=mr[selM],t=r.p==null?null:tierOf(r.p),contrib=Object.keys(b).filter(k=>HITS[k]?.[selM]).sort((a,c)=>HITS[c][selM]-HITS[a][selM]);
-  return `<div class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Body scan</h2><span class="sp"></span><span class="muted" style="font-size:13px">${esc(who)} · ${u.length}/${MUSCLES.length} muscles ranked · hover or tap a muscle</span></div>
+  return `<div class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Body scan</h2><span class="sp"></span><span class="muted" style="font-size:13px">${u.length} of ${MUSCLES.length} muscles ranked. Hover or tap one for details.</span></div>
    <div class="scanwrap">
     <div class="anat" id="anat">${figure('front',mr)}${figure('back',mr)}<div class="btip" id="bodyTip"></div>
-     <div class="legend">${TIERS.map(t=>`<span><i style="background:${t.bc}"></i>${t.n}</span>`).join('')}<span><i style="background:#3a352f"></i>No data</span></div></div>
+     <div class="legend">${TIERS.map(t=>`<span><i style="background:${t.bc}"></i>${t.n}</span>`).join('')}<span><i style="background:#2c2e35"></i>No data</span></div></div>
     <div><div class="mlist">${u.map(row).join('')}${none.map(row).join('')}</div>
      <div class="mdetail"><div class="row" style="gap:8px;margin-bottom:6px"><b style="font-size:15px">${MNAME[selM]}</b><span class="sp"></span>
       ${t?`<span class="lvl" style="color:${t.bc}">${t.n} ${t.div} · ${ord(r.p)}</span>`:'<span class="lvl muted">No data</span>'}</div>
@@ -400,36 +401,38 @@ function bindBody(b){const box=$('#anat');if(!box)return;const mr=muscleRanks(b)
   const hl=m=>{all('#anat path.m',p=>p.classList.toggle('hl',p.dataset.m===m));all('.mrow',r=>r.classList.toggle('hl',r.dataset.m===m))};
   box.onpointermove=e=>{const p=e.target.closest('path.m');if(!p){tip.style.display='none';hl(null);return}
     const m=p.dataset.m,r=mr[m],t=r.p==null?null:tierOf(r.p),bb=box.getBoundingClientRect();
-    tip.innerHTML=`<b style="color:${t?t.bc:'#8f887c'}">${MNAME[m]}</b><br>${t?`${t.n} ${t.div} · ${ord(r.p)} pct`:'No data yet'}${r.top?`<br><span class="muted">top lift: ${esc(LIFTS[r.top][0])}</span>`:`<br><span class="muted">try ${SUGGEST[m]}</span>`}`;
+    tip.innerHTML=`<b style="color:${t?t.bc:'#8f9198'}">${MNAME[m]}</b><br>${t?`${t.n} ${t.div}, ${ord(r.p)} percentile`:'No data yet'}${r.top?`<br><span class="muted">top lift: ${esc(LIFTS[r.top][0])}</span>`:`<br><span class="muted">try ${SUGGEST[m]}</span>`}`;
     tip.style.display='block';const x=e.clientX-bb.left,y=e.clientY-bb.top;tip.style.left=Math.min(x,bb.width-170)+'px';tip.style.top=y+'px';hl(m)};
   box.onpointerleave=()=>{tip.style.display='none';hl(null)};
-  box.onclick=e=>{const p=e.target.closest('path.m');if(p){selM=p.dataset.m;render()}};
-  all('.mrow',r=>{r.onclick=()=>{selM=r.dataset.m;render()};r.onmouseenter=()=>hl(r.dataset.m);r.onmouseleave=()=>hl(null)})}
+  box.onclick=e=>{const p=e.target.closest('path.m');if(p)pickMuscle(p.dataset.m)};
+  all('.mrow',r=>{r.onclick=()=>pickMuscle(r.dataset.m);r.onmouseenter=()=>hl(r.dataset.m);r.onmouseleave=()=>hl(null)})}
+function pickMuscle(m){selM=m;const panel=$('#anat')?.closest('.panel');if(!panel||!scanArgs)return render();
+  $('#view').classList.remove('anim');const t=document.createElement('div');t.innerHTML=scanSection(...scanArgs);panel.replaceWith(t.firstElementChild);bindBody(scanArgs[0])}
 /* ===== badges ===== */
 function badges(b,bw,logs){const s=k=>b[k]?(LIFTS[k][2]==='bw'?b[k].s:b[k].s):0,lvlAny=i=>Object.entries(b).some(([k,x])=>levelOf(k,x.s,bw)>=i);
   const weeks=new Set(logs.map(l=>{const d=new Date(l.date+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}));
   const total=s('squat')+s('bench-press')+s('deadlift');
   return [
-   ['🏁','First Rep','Log your first lift',logs.length>0],
-   ['🍽️','Plate Club','Bench 135 lb',s('bench-press')>=135],
-   ['⚖️','Bodyweight Bench','Bench your bodyweight',s('bench-press')>=bw],
-   ['🏋️','Two Plates','Bench 225 lb',s('bench-press')>=225],
-   ['🦵','Double BW Squat','Squat 2× bodyweight',s('squat')>=2*bw],
-   ['🪨','Deadlift 2.5×','Deadlift 2.5× bodyweight',s('deadlift')>=2.5*bw],
-   ['💯','1000 lb Club','Squat + bench + deadlift ≥ 1000',total>=1000],
-   ['🦍','Back Attack','Lat pulldown your bodyweight',s('lat-pulldown')>=bw],
-   ['🔥','Advanced','Reach Advanced on any lift',lvlAny(3)],
-   ['👑','Elite','Reach Elite on any lift',lvlAny(4)],
-   ['🧩','Well Rounded','Rank 5+ different lifts',Object.keys(b).length>=5],
-   ['📅','Consistent','Log in 4 different weeks',weeks.size>=4],
+   ['1','First rep','Log your first lift',logs.length>0],
+   ['135','Plate club','Bench 135 lb',s('bench-press')>=135],
+   ['BW','Bodyweight bench','Bench your bodyweight',s('bench-press')>=bw],
+   ['225','Two plates','Bench 225 lb',s('bench-press')>=225],
+   ['2×','2× bodyweight squat','Squat 2× bodyweight',s('squat')>=2*bw],
+   ['2.5×','Deadlift 2.5×','Deadlift 2.5× bodyweight',s('deadlift')>=2.5*bw],
+   ['1K','1000 lb club','Squat + bench + deadlift ≥ 1000',total>=1000],
+   ['LAT','Back attack','Lat pulldown your bodyweight',s('lat-pulldown')>=bw],
+   ['ADV','Advanced','Reach Advanced on any lift',lvlAny(3)],
+   ['ELT','Elite','Reach Elite on any lift',lvlAny(4)],
+   ['5+','Well rounded','Rank 5+ different lifts',Object.keys(b).length>=5],
+   ['4W','Consistent','Log in 4 different weeks',weeks.size>=4],
   ]}
 
 const CORE=['bench-press','squat','deadlift','shoulder-press','lat-pulldown','barbell-row','pull-ups','barbell-curl','tricep-pushdown','leg-press'];
 function emptyCard(k,bw){const L=stdAt(k,bw),kind=LIFTS[k][2],max=L[4]*1.15,pos=v=>Math.max(0,Math.min(100,v/max*100)),r=5,
   need=kind==='bw'?Math.max(0,(L[2]+bw)/(1+r/30)-bw):L[2]/(1+r/30);
   return `<div class="lift ${sel===k?'sel':''}" data-lift="${k}" style="opacity:.62">
-   <div class="t"><span class="n">${esc(LIFTS[k][0])}</span><span class="sp"></span><span class="lvl" style="color:#5a544b">Not logged</span></div>
-   <div class="p" style="color:#5a544b">—<small>pct</small></div>
+   <div class="t"><span class="n">${esc(LIFTS[k][0])}</span><span class="sp"></span><span class="lvl" style="color:var(--dim)">Not logged</span></div>
+   <div class="p" style="color:var(--dim)">—<small>pct</small></div>
    <div class="muted mono" style="font-size:12px">tap to see the levels</div>
    <div class="ticks" style="filter:grayscale(.7)">${L.map(v=>`<u style="left:${pos(v)}%"></u>`).join('')}</div>
    <div class="next">Average (50th): ${kind==='bw'?'+':''}${W(need)} ${unit()} × ${r}</div></div>`}
@@ -458,7 +461,7 @@ function onboard(){return `<div class="onb">
     <label style="flex:1 1 90px">Bodyweight<input name="bw" type="number" step="any" min="60" required placeholder="165"></label>
     <label>Unit<select name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
    </div>
-   <button class="btn" style="width:100%;margin-top:14px">Let's go →</button>
+   <button class="btn" style="width:100%;margin-top:14px">Get my rank</button>
    <p class="fine">Ranks compare you to male lifters at your bodyweight (Strength Level data). Everything saves in your browser.</p>
   </form></div>`}
 
@@ -493,15 +496,15 @@ rank(){const bw=S.me.bw,b=bests(S.logs,bw),o=overall(b),ranked=o!=null;
      <div class="stat"><div class="k">Weak link</div><div class="v" style="font-size:20px;padding-top:6px;color:var(--bad)">${keys.length>1?esc(LIFTS[worst][0]):'—'}</div></div>
      <div class="stat"><div class="k">Badges</div><div class="v">${got}<span class="muted" style="font-size:16px">/${bd.length}</span></div></div>
     </div>
-    <div class="row" style="margin-top:16px">${ranked?'<button class="btn sm" id="shareBtn">Share my rank</button>':'<button class="btn sm" data-go="log">Log a lift →</button>'}<button class="btn ghost sm" data-go="board">Leaderboard</button></div>
+    <div class="row" style="margin-top:16px">${ranked?'<button class="btn sm" id="shareBtn">Share my rank</button>':'<button class="btn sm" data-go="log">Log a lift</button>'}<button class="btn ghost sm" data-go="board">Leaderboard</button></div>
    </div></div>
   ${scanSection(b,S.me.name)}
   <div class="grid g2">
-   <div class="panel"><h3>${esc(LIFTS[sel][0])} · ${b[sel]?'where you stand':'what it takes'}</h3>${bellChart(cur.p)}
+   <div class="panel"><h3>${b[sel]?'Where you stand':'What it takes'}: ${esc(LIFTS[sel][0])}</h3>${bellChart(cur.p)}
      <p class="fine">${b[sel]?`Out of 100 male lifters at your bodyweight, you're stronger than about ${Math.round(cur.p)} on this lift.`:`Not logged yet. Here's what each level needs at ${W(bw)} ${unit()} bodyweight.`}</p>${ladder(sel,cur,bw)}</div>
    <div class="panel"><h3>Strength profile</h3>${radar(gs)}</div>
   </div>
-  <div class="panel"><h3>Every lift · tap one</h3><div class="lifts">${keys.map(k=>liftCard(k,b[k],bw)).join('')}${empty.map(k=>emptyCard(k,bw)).join('')}</div>
+  <div class="panel"><h3>Your lifts</h3><p class="muted" style="margin:-6px 0 8px;font-size:14px">Select a lift to see its curve and level targets.</p><div class="lifts">${keys.map(k=>liftCard(k,b[k],bw)).join('')}${empty.map(k=>emptyCard(k,bw)).join('')}</div>
    <p class="fine">Percentile is from your best set, using estimated 1-rep max (Epley). Dumbbell lifts are per dumbbell; pull-ups, chin-ups and dips count added weight.</p></div>
   <div class="panel"><h3>Badges</h3><div class="badges">${bd.map(([i,n,d,g])=>`<div class="badge ${g?'got':''}"><div class="i">${i}</div><b>${n}</b><span>${d}</span></div>`).join('')}</div></div>`},
 
@@ -544,14 +547,14 @@ progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))],none=!lift
     let c=new Date(wk(today())+'T00:00');if(!ws.has(c.toISOString().slice(0,10)))c.setDate(c.getDate()-7);while(ws.has(c.toISOString().slice(0,10))){streak++;c.setDate(c.getDate()-7)}}
   const prs=lifts.map(l=>{const ls=S.logs.filter(x=>x.lift===l).sort((a,b)=>a.date.localeCompare(b.date));let best=-1e9,n=0;ls.forEach(x=>{const s=liftScore(l,x.w,x.reps,bw);if(s>best+.01){if(best>-1e9)n++;best=s}});return n}).reduce((a,b)=>a+b,0);
   return `<div class="grid g3" style="margin-bottom:14px">
-    <div class="panel" style="margin:0"><h3>Training days · 30d</h3><div class="big" style="font-size:40px">${d30}</div></div>
-    <div class="panel" style="margin:0"><h3>Week streak</h3><div class="big" style="font-size:40px">${streak}🔥</div></div>
-    <div class="panel" style="margin:0"><h3>PRs broken</h3><div class="big" style="font-size:40px">${prs}</div></div></div>
-   <div class="panel"><h3>Overall percentile over time</h3>${lineChart(ovPts,{fmtY:v=>ord(v),color:'#ffb21f'})}</div>
+    <div class="panel" style="margin:0"><h3>Training days, last 30</h3><div class="big" style="font:800 44px var(--disp)">${d30}</div></div>
+    <div class="panel" style="margin:0"><h3>Week streak</h3><div class="big" style="font:800 44px var(--disp)">${streak}</div></div>
+    <div class="panel" style="margin:0"><h3>PRs broken</h3><div class="big" style="font:800 44px var(--disp)">${prs}</div></div></div>
+   <div class="panel"><h3>Overall percentile over time</h3>${lineChart(ovPts,{fmtY:v=>ord(v),color:'#f0c33c'})}</div>
    <div class="panel"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Lift</h3><span class="sp"></span>
      <select id="pPick">${lifts.map(l=>`<option value="${l}" ${l===sel?'selected':''}>${esc(LIFTS[l][0])}</option>`).join('')}</select></div>
-    <div class="grid g2"><div><h3>Estimated max (${unit()})</h3>${lineChart(maxPts,{fmtY:v=>Math.round(v)})}</div><div><h3>Percentile</h3>${lineChart(pctPts,{fmtY:v=>ord(v),color:'#4fe3a1'})}</div></div></div>
-   <div class="panel"><h3>Training calendar · 18 weeks</h3>${heatmap(S.logs)}</div>`},
+    <div class="grid g2"><div><h3>Estimated max (${unit()})</h3>${lineChart(maxPts,{fmtY:v=>Math.round(v)})}</div><div><h3>Percentile</h3>${lineChart(pctPts,{fmtY:v=>ord(v),color:'#43b582'})}</div></div></div>
+   <div class="panel"><h3>Training calendar, last 18 weeks</h3>${heatmap(S.logs)}</div>`},
 
 about(){const rows=TIERS.map((t,i)=>`<tr><td><span class="chip">${emblem(t,22).replace('class="emblem"','')} ${t.n}</span></td><td class="num">${t.min}${TIERS[i+1]?'–'+TIERS[i+1].min:'+'}</td></tr>`).join('');
   const hits=Object.entries(HITS).map(([k,m])=>`<tr><td>${esc(LIFTS[k][0])}</td><td>${Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([g,w])=>`${MNAME[g]} <span class="muted mono">${w}</span>`).join(', ')}</td></tr>`).join('');
@@ -560,7 +563,7 @@ about(){const rows=TIERS.map((t,i)=>`<tr><td><span class="chip">${emblem(t,22).r
   <div class="panel"><h2>How RANKED works</h2>
    <p>You log your hardest set for a lift. RANKED estimates your one-rep max, compares it to how strong other lifters at your bodyweight are, and turns that into a percentile and a rank. Everything below is exactly what the site calculates, so you can check the maths yourself.</p></div>
 
-  <div class="panel"><h3>1 · Estimated one-rep max (1RM)</h3>
+  <div class="panel"><h3>Estimated one-rep max (1RM)</h3>
    <p>Your set is converted to an estimated 1RM with the <b>Epley formula</b> (Boyd Epley, 1985):</p>
    <div class="formula">1RM = weight × (1 + reps ÷ 30)</div>
    <p>Example: 190 lb × 8 reps → 190 × (1 + 8/30) = <b>241 lb</b>. A single rep counts as the weight itself.</p>
@@ -568,40 +571,40 @@ about(){const rows=TIERS.map((t,i)=>`<tr><td><span class="chip">${emblem(t,22).r
    <li><b>Pull-ups, chin-ups and dips</b> move your bodyweight too, so RANKED uses <code>(bodyweight + added) × (1 + reps/30) − bodyweight</code>, the added-weight 1RM those standards are written in.</li>
    <li><b>Dumbbell lifts</b> are per dumbbell (one hand), matching how the standards are measured.</li></ul></div>
 
-  <div class="panel"><h3>2 · Strength standards &amp; percentiles</h3>
+  <div class="panel"><h3>Strength standards &amp; percentiles</h3>
    <p>Standards come from <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener">Strength Level</a>, built from lifts logged by its users. For each lift and bodyweight they give five levels, each meaning you're stronger than a set share of lifters:</p>
    <table style="max-width:420px"><tr><th>Level</th><th class="num">Stronger than</th></tr>${LEVELS.map((l,i)=>`<tr><td><span class="lvl" style="color:${LCOL[i]}">${l}</span></td><td class="num">${PCT[i]}%</td></tr>`).join('')}</table>
    <ul><li>RANKED stores each lift's table at 130, 150, 170, 190 and 210 lb bodyweight and <b>interpolates in a straight line</b> for your exact weight (it uses the nearest end below 130 or above 210).</li>
    <li>Between two levels, your percentile is interpolated in a straight line too. Example at your ${W(bw)} ${unit()}: bench Intermediate is ${W(L[2])} and Advanced is ${W(L[3])}, so a 1RM exactly halfway sits at the 65th percentile.</li>
    <li>Below Beginner it scales down toward 0; above Elite it curves toward (never past) 99.9.</li></ul></div>
 
-  <div class="panel"><h3>3 · Overall rank &amp; tiers</h3>
+  <div class="panel"><h3>Overall rank &amp; tiers</h3>
    <p>Your overall percentile is a <b>weighted average of your lift percentiles</b>, best lift first, with weights 1, 1/1.15, 1/1.3, 1/1.45… so one untrained accessory doesn't sink you, but you can't hide a weak lift completely either.</p>
    <div class="formula">overall = Σ pctᵢ·wᵢ ÷ Σ wᵢ,  wᵢ = 1 ÷ (1 + 0.15·i)</div>
    <p>That percentile maps to a tier. Each tier is split into three divisions (III → II → I):</p>
    <table style="max-width:420px"><tr><th>Tier</th><th class="num">Overall percentile</th></tr>${rows}</table></div>
 
-  <div class="panel"><h3>4 · Body scan</h3>
+  <div class="panel"><h3>Body scan</h3>
    <p>Each muscle's rank is a weighted average of the lifts that train it. A lift's weight is its involvement squared, so main movers count far more than helpers. A muscle only gets a rank once you've logged a lift that works it significantly (involvement 0.5 or more). Core and calves have no strength standards, so they stay unranked.</p>
    <details><summary class="muted" style="cursor:pointer;margin-bottom:8px">Show the full lift → muscle table</summary><div style="overflow:auto"><table><tr><th>Lift</th><th>Muscles (involvement 0–1)</th></tr>${hits}</table></div></details></div>
 
-  <div class="panel"><h3>5 · Things to keep in mind</h3>
+  <div class="panel"><h3>Things to keep in mind</h3>
    <ul><li><b>Who you're compared to:</b> people who log lifts on Strength Level, so gym-goers, not the general population. Against everyone your age you'd rank much higher.</li>
    <li><b>Men's standards only</b> for now.</li>
    <li><b>Machines vary.</b> Stack weights differ between brands, so machine lifts are rougher than barbell lifts.</li>
    <li>The curve on "where you stand" is an illustration (a bell curve) to show your position, not a real distribution of lifters.</li>
    <li>Not medical or coaching advice. Lift with good form and don't max out without a spotter.</li></ul></div>
 
-  <div class="panel"><h3>6 · Your data</h3>
+  <div class="panel"><h3>Your data</h3>
    <p>Your lifts are saved in this browser only (use Export on the Log page to back up). Share links put your name, bodyweight and best estimated maxes in the link itself. If you leave "Show me on the global board" ticked, that same name, bodyweight, best maxes and your optional proof link are sent to the board (a Google Form whose responses sheet is public). Legit/Sus votes are stored there too. Each browser signs what it sends with its own private key, so nobody can edit your entry or vote as you. Nothing else is sent anywhere.</p></div>
 
-  <div class="panel"><h3>7 · Keeping it honest</h3><ul><li>Anyone can vote 👍 (legit) or 🤨 (sus) on other lifters, once each, and change their vote anytime.</li><li>An entry is marked <b>disputed</b> when it has at least 3 🤨 votes and more 🤨 than 👍, or when a lift is far beyond Elite (45%+ past it).</li><li>The site admin can mark entries <b>verified</b> (for example after watching a proof video) or hide fake ones from the board.</li><li>Add a proof video link on the Log page to back up big numbers.</li></ul></div>
+  <div class="panel"><h3>Keeping it honest</h3><ul><li>Anyone can vote Legit or Sus on other lifters, once each, and change their vote anytime.</li><li>An entry is marked <b>disputed</b> when it has at least 3 🤨 votes and more 🤨 than 👍, or when a lift is far beyond Elite (45%+ past it).</li><li>The site admin can mark entries <b>verified</b> (for example after watching a proof video) or hide fake ones from the board.</li><li>Add a proof video link on the Log page to back up big numbers.</li></ul></div>
 
   <div class="panel"><h3>Credits</h3>
    <ul><li>Strength standards: <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener">Strength Level</a></li>
    <li>1RM formula: Epley, B. (1985). <i>Poundage Chart</i>. Boyd Epley Workout, Lincoln, NE.</li>
    <li>Body diagram: muscle outlines from <a href="https://github.com/HichamELBSI/react-native-body-highlighter" target="_blank" rel="noopener">react-native-body-highlighter</a> by ELABBASSI Hicham (MIT License)</li>
-   <li>Fonts: Big Shoulders Display, Inter and IBM Plex Mono, via Google Fonts</li>
+   <li>Fonts: Big Shoulders Display and Barlow, via Google Fonts</li>
    <li>Design &amp; build: <a href="https://amak.ca" target="_blank" rel="noopener">Adam Mak</a>, with Claude</li></ul></div>
   </div>`},
 board(){const mine=myCard(),global=!!BOARD.csv,admin=isAdmin();
@@ -613,9 +616,9 @@ board(){const mine=myCard(),global=!!BOARD.csv,admin=isAdmin();
   const rows=src.map(f=>({...f,o:overallFromCard(f)})).filter(f=>f.o!=null).sort((a,b)=>b.o-a.o);
   const liftCols=['bench-press','squat','deadlift','lat-pulldown'].filter(k=>rows.some(r=>r.l[k]));
   const myPos=rows.findIndex(r=>r.me);
-  const tags=r=>`${MODS[r.pid]==='verify'?'<span class="tag ok" title="Checked by the admin">✓ verified</span>':''}${disputed(r.pid)?'<span class="tag bad" title="Lots of people think these numbers are off">🤨 disputed</span>':''}${r.proof?`<a class="tag" href="${esc(r.proof)}" target="_blank" rel="noopener nofollow" title="Proof video">🎥 proof</a>`:''}`;
-  const votes=r=>{if(!global||!r.pid)return'';const t=tally(r.pid);if(r.me)return `<span class="muted mono" style="font-size:12px">👍${t.up} 🤨${t.down}</span>`;
-    return `<span class="vote"><button class="${t.mine===1?'on':''}" data-vote="${r.pid}" data-v="1" title="Looks legit">👍 ${t.up}</button><button class="${t.mine===-1?'on bad':''}" data-vote="${r.pid}" data-v="-1" title="Sus, probably not real">🤨 ${t.down}</button></span>`};
+  const tags=r=>`${MODS[r.pid]==='verify'?'<span class="tag ok" title="Checked by the admin">Verified</span>':''}${disputed(r.pid)?'<span class="tag bad" title="Lots of people think these numbers are off">Disputed</span>':''}${r.proof?`<a class="tag" href="${esc(r.proof)}" target="_blank" rel="noopener nofollow" title="Proof video">Proof</a>`:''}`;
+  const votes=r=>{if(!global||!r.pid)return'';const t=tally(r.pid);if(r.me)return `<span class="muted" style="font-size:14px">${t.up} legit, ${t.down} sus</span>`;
+    return `<span class="vote"><button class="${t.mine===1?'on':''}" data-vote="${r.pid}" data-v="1" title="Looks legit">Legit ${t.up}</button><button class="${t.mine===-1?'on bad':''}" data-vote="${r.pid}" data-v="-1" title="Sus, probably not real">Sus ${t.down}</button></span>`};
   const review=admin?[...src.map(f=>({...f,o:overallFromCard(f)})),...hidden.map(f=>({...f,o:overallFromCard(f),hid:true}))]
     .filter(r=>!r.me).sort((a,b)=>(tally(b.pid).down-tally(a.pid).down)||((b.o||0)-(a.o||0))):[];
   return `${global?'':`<div class="banner"><div style="flex:1 1 260px"><b>Friends board:</b> send your link; paste theirs below. The global board turns on soon.</div><button class="btn sm" id="shareBtn">Copy my link</button></div>`}
@@ -629,14 +632,14 @@ board(){const mine=myCard(),global=!!BOARD.csv,admin=isAdmin();
       <td>${global?votes(r):r.me?'':`<button class="x" data-unfriend="${esc(r.n)}">✕</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="empty">No one here yet.</div>'}
     ${global?`<label class="row" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)"><input type="checkbox" id="pubBox" ${S.public?'checked':''} style="width:auto"> Show me on the global board</label>`:''}
     <form class="row" id="addFriend" style="margin-top:14px"><label style="flex:1 1 260px">Add a friend by link<input name="link" placeholder="https://gym.amak.ca/#r=…" required></label><button class="btn ghost">Add</button></form>
-    <p class="fine">Tap a name to see their full rank and body scan.${global?' Vote 👍 if someone\'s numbers look real, 🤨 if they look made up. Entries with lots of 🤨 get flagged as disputed until the admin checks them. Add a proof video link on the Log page to back up your numbers.':''}</p></div>
-  ${admin?`<div class="panel adminp"><h2>Admin · review</h2><p class="muted" style="margin-top:0">Only you see this. Most-flagged first. Verify real lifters, hide fake ones (hidden entries disappear for everyone), or clear to reset.</p>
+    <p class="fine">Tap a name to see their full rank and body scan.${global?' Vote Legit if someone\'s numbers look real, Sus if they look made up. Entries with lots of Sus votes get flagged as disputed until the admin checks them. Add a proof video link on the Log page to back up your numbers.':''}</p></div>
+  ${admin?`<div class="panel adminp"><h2>Review entries</h2><p class="muted" style="margin-top:0">Only you see this. Most-flagged first. Verify real lifters, hide fake ones (hidden entries disappear for everyone), or clear to reset.</p>
     ${review.length?`<div style="overflow:auto"><table><tr><th>Lifter</th><th class="num">Pct</th><th>Votes</th><th>Best lifts</th><th>Status</th><th></th></tr>
     ${review.map(r=>{const t=tally(r.pid),top=Object.entries(r.l).sort((a,b)=>pctOf(b[0],b[1],r.bw)-pctOf(a[0],a[1],r.bw)).slice(0,3);
       return `<tr style="${r.hid?'opacity:.55':''}"><td><b>${esc(r.n)}</b><div class="muted mono" style="font-size:11px">${Math.round(r.bw)} lb BW${r.proof?` · <a href="${esc(r.proof)}" target="_blank" rel="noopener nofollow">proof</a>`:''}</div></td><td class="num">${r.o!=null?ord(r.o):'—'}</td>
-      <td class="mono">👍${t.up} 🤨${t.down}</td><td style="font-size:12.5px">${top.map(([k,v])=>`${esc(LIFTS[k][0])} ${Math.round(LIFTS[k][2]==='bw'?v+r.bw:v)}`).join(' · ')}</td>
+      <td>${t.up} legit, ${t.down} sus</td><td style="font-size:12.5px">${top.map(([k,v])=>`${esc(LIFTS[k][0])} ${Math.round(LIFTS[k][2]==='bw'?v+r.bw:v)}`).join(' · ')}</td>
       <td>${MODS[r.pid]==='verify'?'<span class="tag ok">verified</span>':MODS[r.pid]==='hide'?'<span class="tag bad">hidden</span>':'—'}</td>
-      <td style="white-space:nowrap"><button class="btn ghost sm" data-mod="${r.pid}" data-act="verify">✓</button> <button class="btn ghost sm" data-mod="${r.pid}" data-act="hide">Hide</button> <button class="btn ghost sm" data-mod="${r.pid}" data-act="clear">Clear</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nobody to review yet.</div>'}</div>`:''}`},
+      <td style="white-space:nowrap"><button class="btn ghost sm" data-mod="${r.pid}" data-act="verify">Verify</button> <button class="btn ghost sm" data-mod="${r.pid}" data-act="hide">Hide</button> <button class="btn ghost sm" data-mod="${r.pid}" data-act="clear">Clear</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nobody to review yet.</div>'}</div>`:''}`},
 };
 
 /* ===== global board (Google Form in, Google Sheet out) =====
@@ -811,7 +814,7 @@ function bind(){
   const cb=$('#csvBtn');if(cb)cb.onclick=()=>$('#csvF').click();
   const cf=$('#csvF');if(cf)cf.onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const r=importCSV(await f.text());render();
-      $('#csvOut').innerHTML=`<p class="fine" style="color:var(--ink)">✓ Added ${r.added} new best sets across ${r.lifts} lifts (read ${r.sets} sets).${r.skipped.length?` <span class="muted">Not ranked (no standard): ${r.skipped.slice(0,12).map(esc).join(', ')}${r.skipped.length>12?'…':''}</span>`:''}</p>`;
+      $('#csvOut').innerHTML=`<p class="fine" style="color:var(--ink)">Added ${r.added} new best sets across ${r.lifts} lifts (read ${r.sets} sets).${r.skipped.length?` <span class="muted">Not ranked (no standard): ${r.skipped.slice(0,12).map(esc).join(', ')}${r.skipped.length>12?'…':''}</span>`:''}</p>`;
       toast(r.added?`Imported ${r.added} sets`:'Nothing new to import')}
     catch(err){toast(err==='format'?"That CSV isn't a Hevy or Strong export":"Couldn't read that file")}e.target.value=''};
   const ex=$('#exp');if(ex)ex.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`ranked-${today()}.json`;a.click()};
