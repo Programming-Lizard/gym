@@ -101,6 +101,27 @@ svg.chart{width:100%;height:auto;display:block}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font:600 13px var(--sans)}
 .seg button.on{background:var(--ink);color:#0b0a09}
+.scanwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:820px){.scanwrap{grid-template-columns:1fr}}
+.scan{position:relative;min-height:520px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 58%,rgba(255,90,31,.10),transparent 70%),linear-gradient(180deg,#0d0c0a,#080706);border:1px solid var(--line)}
+.scan canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.scan canvas:active{cursor:grabbing}
+.scan .hud{position:absolute;font:500 10px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);pointer-events:none}
+.scan .tl{top:14px;left:16px}.scan .tr{top:14px;right:16px;text-align:right}.scan .bl{bottom:14px;left:16px;right:16px;display:flex;gap:10px;flex-wrap:wrap}
+.scan .bl span{display:inline-flex;align-items:center;gap:5px}.scan .bl i{width:8px;height:8px;border-radius:2px;display:inline-block}
+@media(max-width:640px){.scan .tr{display:none}.scan{min-height:460px}}
+.corner{position:absolute;width:18px;height:18px;border:2px solid rgba(255,90,31,.55);pointer-events:none}
+.corner.a{top:8px;left:8px;border-right:0;border-bottom:0}.corner.b{top:8px;right:8px;border-left:0;border-bottom:0}
+.corner.c{bottom:8px;left:8px;border-right:0;border-top:0}.corner.d{bottom:8px;right:8px;border-left:0;border-top:0}
+.btip{position:absolute;display:none;pointer-events:none;transform:translate(14px,-50%);background:rgba(11,10,9,.92);border:1px solid var(--line);
+  backdrop-filter:blur(6px);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:2}
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mrow{display:grid;grid-template-columns:96px 1fr 92px;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13.5px}
+.mrow:hover,.mrow.hl,.mrow.sel{background:rgba(255,255,255,.045)}
+.mrow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.mrow .bar i{display:block;height:100%;border-radius:9px}
+.mrow .lbl{font:600 11px var(--mono);text-align:right;letter-spacing:.5px}
+.mdetail{margin-top:10px;padding:12px;border-radius:12px;background:#0f0e0c;border:1px solid var(--line);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -144,26 +165,29 @@ const GROUPS=['Push','Pull','Legs','Arms','Shoulders'];
 
 /* tiers by overall percentile */
 const TIERS=[
- {n:'Iron',min:0,c:['#5b544b','#2a2622'],g:'rgba(140,130,120,.25)'},
- {n:'Bronze',min:12,c:['#d08a4e','#6b3a17'],g:'rgba(208,138,78,.35)'},
- {n:'Silver',min:28,c:['#e8ecf2','#7d8794'],g:'rgba(220,228,240,.3)'},
- {n:'Gold',min:45,c:['#ffe07a','#c98a07'],g:'rgba(255,200,60,.4)'},
- {n:'Platinum',min:62,c:['#9ff7e5','#2a9c8a'],g:'rgba(120,240,220,.38)'},
- {n:'Diamond',min:76,c:['#a9c8ff','#4a52e8'],g:'rgba(120,150,255,.45)'},
- {n:'Champion',min:90,c:['#ffd34a','#ff3d8b'],g:'rgba(255,80,120,.5)'},
+ {n:'Iron',bc:'#8a8174',min:0,c:['#5b544b','#2a2622'],g:'rgba(140,130,120,.25)'},
+ {n:'Bronze',bc:'#e0965a',min:12,c:['#d08a4e','#6b3a17'],g:'rgba(208,138,78,.35)'},
+ {n:'Silver',bc:'#dfe6f0',min:28,c:['#e8ecf2','#7d8794'],g:'rgba(220,228,240,.3)'},
+ {n:'Gold',bc:'#ffd04a',min:45,c:['#ffe07a','#c98a07'],g:'rgba(255,200,60,.4)'},
+ {n:'Platinum',bc:'#6ff0d4',min:62,c:['#9ff7e5','#2a9c8a'],g:'rgba(120,240,220,.38)'},
+ {n:'Diamond',bc:'#8fb0ff',min:76,c:['#a9c8ff','#4a52e8'],g:'rgba(120,150,255,.45)'},
+ {n:'Champion',bc:'#ff4f9a',min:90,c:['#ffd34a','#ff3d8b'],g:'rgba(255,80,120,.5)'},
 ];
 const DIV=['III','II','I'];
 
 /* ===== leaderboard backend (optional). Fill these in to turn on the shared board. ===== */
 const BOARD={url:'',key:''}; // Supabase project URL + anon public key
+let GLOBAL=null,GLOBAL_ERR=null;
 
 /* ===== storage ===== */
 const KEY='ranked.v1';
 let S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
   S=Object.assign({me:null,logs:[],friends:[],id:null},S||{});
-  if(!S.id)S.id=Math.random().toString(36).slice(2)+Date.now().toString(36);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save in this browser')}}
+  if(!S.id)S.id=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  if(!S.secret)S.secret=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(S.public==null)S.public=true;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save in this browser')}pushMe()}
 
 /* ===== helpers ===== */
 const $=(s,e=document)=>e.querySelector(s),all=(s,f)=>document.querySelectorAll(s).forEach(f);
@@ -270,6 +294,154 @@ function heatmap(logs){ // last 18 weeks of training days
 function ladder(k,x,bw){const L=stdAt(k,bw),kind=LIFTS[k][2],lv=levelOf(k,x.s,bw),r=x.reps,
   asSet=v=>kind==='bw'?Math.max(0,(v+bw)/(1+(r>1?r:0)/30)-bw):v/(1+(r>1?r:0)/30);
   return `<table style="margin-top:12px"><tr><th>Level</th><th class="num">Beats</th><th class="num">Max</th><th class="num">× ${r} reps</th></tr>${L.map((v,i)=>`<tr style="${i===lv?'background:rgba(255,90,31,.08)':''}"><td><span class="lvl" style="color:${LCOL[i]}">${LEVELS[i]}</span>${i===lv?' <span class="muted" style="font-size:12px">← you</span>':''}</td><td class="num muted">${PCT[i]}%</td><td class="num">${kind==='bw'?'+':''}${W(v)}</td><td class="num">${kind==='bw'?'+':''}${W(asSet(v))}</td></tr>`).join('')}</table>`}
+/* ===== muscles ===== */
+const MUSCLES=['chest','delts','biceps','triceps','forearms','lats','upperback','traps','lowerback','abs','glutes','quads','hamstrings','calves'];
+const MNAME={chest:'Chest',delts:'Shoulders',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',lats:'Lats',upperback:'Upper back',traps:'Traps',lowerback:'Lower back',abs:'Core',glutes:'Glutes',quads:'Quads',hamstrings:'Hamstrings',calves:'Calves'};
+const SUGGEST={chest:'bench press',delts:'overhead press',biceps:'barbell curls',triceps:'tricep pushdowns',forearms:'hammer curls',lats:'lat pulldowns',upperback:'rows',traps:'deadlifts',lowerback:'deadlifts',abs:'(no strength standard yet)',glutes:'hip thrusts',quads:'squats',hamstrings:'leg curls',calves:'(no strength standard yet)'};
+const HITS={
+ 'bench-press':{chest:1,triceps:.6,delts:.5},'incline-bench-press':{chest:1,delts:.7,triceps:.5},'dumbbell-bench-press':{chest:1,triceps:.5,delts:.5},
+ 'chest-press':{chest:1,triceps:.5,delts:.4},'dips':{triceps:1,chest:.7,delts:.3},
+ 'shoulder-press':{delts:1,triceps:.5,traps:.3},'dumbbell-shoulder-press':{delts:1,triceps:.4},'machine-shoulder-press':{delts:1,triceps:.4},'dumbbell-lateral-raise':{delts:1,traps:.3},
+ 'lat-pulldown':{lats:1,biceps:.5,upperback:.4},'pull-ups':{lats:1,biceps:.6,upperback:.5,forearms:.3},'chin-ups':{lats:1,biceps:.8,upperback:.4},
+ 'barbell-row':{upperback:1,lats:.8,biceps:.4,lowerback:.4,traps:.4},'seated-cable-row':{upperback:1,lats:.7,biceps:.4,traps:.3},'machine-row':{upperback:1,lats:.7,biceps:.4,traps:.3},
+ 'barbell-curl':{biceps:1,forearms:.4},'dumbbell-curl':{biceps:1,forearms:.3},'hammer-curl':{biceps:.7,forearms:1},'cable-bicep-curl':{biceps:1},'tricep-pushdown':{triceps:1},
+ 'squat':{quads:1,glutes:.8,lowerback:.4,hamstrings:.3},'deadlift':{lowerback:1,hamstrings:.8,glutes:.8,traps:.6,forearms:.5,quads:.3},
+ 'leg-press':{quads:1,glutes:.5},'hip-thrust':{glutes:1,hamstrings:.4},'leg-extension':{quads:1},'seated-leg-curl':{hamstrings:1},
+};
+// muscle percentile = weighted average of the lifts that train it (primary movers count most)
+function muscleRanks(b){const o={};MUSCLES.forEach(m=>{let s=0,w=0,top=null,tk=0;
+  for(const k in b){const h=HITS[k]?.[m];if(!h)continue;const wt=h*h;s+=b[k].p*wt;w+=wt;if(h>tk||(h===tk&&b[k].p>b[top].p)){tk=h;top=k}}
+  o[m]={p:w&&tk>=.5?s/w:null,top:tk>=.5?top:null}});return o}
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb=c=>`rgb(${c.join(',')})`;
+const NODATA=[78,72,66],NEUTRAL=[150,140,128];
+/* ===== lidar body ===== */
+const BODY=(()=>{
+  const GROUPS=[...MUSCLES,'neutral'];
+  let X,Y,Z,G,PX,PY,PZ,ranges,N=0;
+  function build(){
+    let seed=1337;
+    const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const P=[];
+    const snap=y=>Math.round(y/0.0125)*0.0125+(R()-.5)*0.002;
+    const sph=()=>{const u=R()*2-1,t=R()*Math.PI*2,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)]};
+    const ell=(c,r,n,cls)=>{for(let i=0;i<n;i++){const d=sph(),p=[c[0]+d[0]*r[0],c[1]+d[1]*r[1],c[2]+d[2]*r[2]];P.push([p[0],snap(p[1]),p[2],cls(p,d)])}};
+    const cap=(a,b,r0,r1,n,cls)=>{for(let i=0;i<n;i++){const t=R(),th=R()*Math.PI*2,r=r0+(r1-r0)*t,d=[Math.cos(th),0,Math.sin(th)];
+      const p=[a[0]+(b[0]-a[0])*t+d[0]*r,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t+d[2]*r];P.push([p[0],snap(p[1]),p[2],cls(p,d,t)])}};
+    const N_='neutral';
+    ell([0,1.665,0.005],[.082,.108,.095],420,()=>N_);                       // head
+    cap([0,1.50,0],[0,1.57,0],.05,.045,120,(p,d)=>d[2]<-.2?'traps':N_);     // neck
+    ell([0,1.49,-.025],[.16,.045,.065],220,(p,d)=>d[1]>-.2&&d[2]<.5?'traps':N_); // traps slope
+    ell([0,1.31,0],[.185,.2,.115],1500,(p,d)=>{                              // ribcage
+      if(d[2]>.2) return p[1]>1.25?'chest':'abs';
+      if(d[2]<-.2) return p[1]<1.17?'lowerback':(Math.abs(p[0])>.09&&p[1]<1.42?'lats':'upperback');
+      return p[1]>1.17&&p[1]<1.43?'lats':(p[1]>=1.43?'upperback':'abs');
+    });
+    ell([0,1.08,0],[.155,.16,.105],800,(p,d)=>d[2]<-.15?'lowerback':'abs');   // waist
+    ell([0,.93,-.005],[.17,.1,.11],520,(p,d)=>d[2]<-.1?'glutes':N_);        // pelvis
+    for(const s of[-1,1]){
+      ell([s*.08,.9,-.06],[.085,.09,.07],260,(p,d)=>d[2]<0?'glutes':N_);
+      ell([s*.205,1.44,0],[.075,.07,.078],260,()=> 'delts');
+      cap([s*.235,1.41,0],[s*.275,1.15,0],.05,.044,340,(p,d)=>d[2]>.05?'biceps':'triceps');
+      cap([s*.278,1.13,.005],[s*.305,.9,.035],.042,.03,250,()=> 'forearms');
+      ell([s*.312,.845,.035],[.026,.048,.02],70,()=>N_);
+      cap([s*.09,.88,0],[s*.1,.5,.012],.078,.052,700,(p,d)=>d[2]>-.15?'quads':'hamstrings');
+      cap([s*.1,.48,.012],[s*.1,.08,-.01],.048,.03,420,(p,d,t)=>d[2]<-.05&&t<.6?'calves':N_);
+      ell([s*.1,.03,.04],[.035,.025,.085],90,()=>N_);
+    }
+    P.sort((a,b)=>GROUPS.indexOf(a[3])-GROUPS.indexOf(b[3]));
+    N=P.length;X=new Float32Array(N);Y=new Float32Array(N);Z=new Float32Array(N);G=new Uint8Array(N);
+    PX=new Float32Array(N);PY=new Float32Array(N);PZ=new Float32Array(N);ranges=[];
+    P.forEach((p,i)=>{X[i]=p[0];Y[i]=p[1];Z[i]=p[2];G[i]=GROUPS.indexOf(p[3])});
+    GROUPS.forEach((g,gi)=>{let a=-1,b=-1;for(let i=0;i<N;i++)if(G[i]===gi){if(a<0)a=i;b=i+1}ranges.push([a,b])});
+  }
+  let canvas,ctx,tip,colors=[],scores={},angle=.6,drag=null,vel=.45,last=0,hoverG=-1,selG=-1,raf=0,onHover=null,onPick=null;
+  function mount(cv,tp,sc,opts={}){
+    if(!N) build();
+    canvas=cv;tip=tp;scores=sc;ctx=cv.getContext('2d');onHover=opts.onHover;onPick=opts.onPick;selG=GROUPS.indexOf(opts.sel);hoverG=-1;
+    colors=GROUPS.map(g=>g==='neutral'?NEUTRAL:sc[g].p==null?NODATA:hexRGB(tierOf(sc[g].p).bc));
+    cv.onpointerdown=e=>{drag={x:e.clientX,a:angle,moved:false};cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{ if(drag){if(Math.abs(e.clientX-drag.x)>3)drag.moved=true;angle=drag.a+(e.clientX-drag.x)*.012;return} hover(e) };
+    cv.onpointerup=e=>{const d=drag;drag=null;if(d&&!d.moved){hover(e);if(hoverG>=0&&GROUPS[hoverG]!=='neutral'&&onPick)onPick(GROUPS[hoverG])}};
+    cv.onpointercancel=()=>{drag=null};
+    cv.onpointerleave=()=>{tip.style.display='none';setHover(-1)};
+    if(!raf) raf=requestAnimationFrame(frame);
+  }
+  function setHover(g){ if(g!==hoverG){hoverG=g;onHover&&onHover(g>=0?GROUPS[g]:null)} }
+  function hover(e){
+    const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    let best=-1,bz=-9;
+    for(let i=0;i<N;i++){const dx=PX[i]-mx,dy=PY[i]-my;if(dx*dx+dy*dy<64&&PZ[i]>bz){bz=PZ[i];best=i}}
+    const g=best>=0?GROUPS[G[best]]:null;
+    if(g&&g!=='neutral'){const s=scores[g];
+      const t=s.p==null?null:tierOf(s.p);tip.innerHTML=`<b style="color:${rgb(colors[G[best]])}">${MNAME[g]}</b><br>${t?`${t.n} ${t.div} · ${ord(s.p)} pct`:'No data yet'}${s.top?`<br><span class="muted">top lift: ${esc(LIFTS[s.top][0])}</span>`:`<br><span class="muted">try ${SUGGEST[g]}</span>`}`;
+      tip.style.display='block';canvas.style.cursor='pointer';tip.style.left=mx+'px';tip.style.top=my+'px';setHover(G[best]);
+    } else {tip.style.display='none';canvas.style.cursor='';setHover(-1)}
+  }
+  function frame(t){
+    raf=0;
+    if(!canvas||!canvas.isConnected){canvas=null;return}
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    if(!drag) angle+=vel*dt;
+    const dpr=Math.min(2,window.devicePixelRatio||1),W=canvas.clientWidth,H=canvas.clientHeight;
+    if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    const f=Math.min(H*1.78,W*2.6),D=3.6,cx=W/2,cy=H*.52,yc=.9,c=Math.cos(angle),s=Math.sin(angle);
+    const proj=(x,y,z)=>{const X_=x*c-z*s,Z_=x*s+z*c,k=f/(D-Z_);return[cx+X_*k,cy-(y-yc)*k,Z_]};
+    const scanY=.9+.97*Math.sin(t*.00065);
+    // floor rings + scan ring
+    ctx.globalCompositeOperation='source-over';
+    const ring=(y,r,a,col)=>{ctx.beginPath();for(let i=0;i<=64;i++){const th=i/64*Math.PI*2,p=proj(Math.cos(th)*r,y,Math.sin(th)*r);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.strokeStyle=`rgba(${col},${a})`;ctx.lineWidth=1;ctx.stroke()};
+    [.25,.45,.65,.85].forEach((r,i)=>ring(0,r,.16-i*.03,'255,90,31'));
+    for(let i=0;i<12;i++){const th=i/12*Math.PI*2,a=proj(Math.cos(th)*.25,0,Math.sin(th)*.25),b=proj(Math.cos(th)*.85,0,Math.sin(th)*.85);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='rgba(255,90,31,.07)';ctx.stroke()}
+    ring(scanY,.42,.5,'255,178,31');
+    // points
+    ctx.globalCompositeOperation='lighter';
+    for(let gi=0;gi<ranges.length;gi++){
+      const[a,b]=ranges[gi];if(a<0)continue;
+      const col=colors[gi],neutral=GROUPS[gi]==='neutral',hl=gi===hoverG||gi===selG;
+      ctx.fillStyle=rgb(col);
+      for(let i=a;i<b;i++){
+        const x=X[i],z=Z[i],y=Y[i],X_=x*c-z*s,Z_=x*s+z*c,k=f/(D-Z_),sx=cx+X_*k,sy=cy-(y-yc)*k;
+        PX[i]=sx;PY[i]=sy;PZ[i]=Z_;
+        let depth=(Z_+.22)/.44;depth=depth<0?0:depth>1?1:depth;
+        let al=(neutral?.07:.16)+(neutral?.3:.62)*depth,sz=1.35;
+        const ds=Math.abs(y-scanY);
+        if(ds<.03){al=Math.min(1,al+.55*(1-ds/.03));sz=2}
+        if(hl){al=Math.min(1,al+.35);sz=1.8}
+        ctx.globalAlpha=al;ctx.fillRect(sx-sz/2,sy-sz/2,sz,sz);
+      }
+    }
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  return {mount,get count(){return N}};
+})();
+
+/* ===== body scan section ===== */
+let selM=null;
+function scanSection(b,who){const mr=muscleRanks(b),u=MUSCLES.filter(m=>mr[m].p!=null).sort((a,c)=>mr[c].p-mr[a].p),none=MUSCLES.filter(m=>mr[m].p==null);
+  if(!selM||!MUSCLES.includes(selM))selM=u[u.length-1]||'chest';
+  const row=m=>{const r=mr[m],t=r.p==null?null:tierOf(r.p),c=t?t.bc:'#3c3834';
+    return `<div class="mrow ${m===selM?'sel':''}" data-m="${m}"><span>${MNAME[m]}</span><div class="bar"><i style="width:${r.p??0}%;background:${c};box-shadow:0 0 10px ${c}88"></i></div>
+      <span class="lbl" style="color:${t?c:'#5a544b'}">${t?`${t.n.toUpperCase()} ${t.div}`:'NO DATA'}</span></div>`};
+  const r=mr[selM],t=r.p==null?null:tierOf(r.p),contrib=Object.keys(b).filter(k=>HITS[k]?.[selM]).sort((a,c)=>HITS[c][selM]-HITS[a][selM]);
+  return `<div class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Body scan</h2><span class="sp"></span><span class="muted" style="font-size:13px">Each muscle is ranked from the lifts that train it</span></div>
+   <div class="scanwrap">
+    <div class="scan"><canvas id="bodyCv"></canvas><span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
+     <div class="btip" id="bodyTip"></div>
+     <div class="hud tl">${esc(who)} · ${u.length}/${MUSCLES.length} muscles ranked</div><div class="hud tr">hover a muscle<br>drag to spin</div>
+     <div class="hud bl">${TIERS.map(t=>`<span><i style="background:${t.bc}"></i>${t.n}</span>`).join('')}<span><i style="background:#3c3834"></i>no data</span></div></div>
+    <div><div class="mlist">${u.map(row).join('')}${none.map(row).join('')}</div>
+     <div class="mdetail"><div class="row" style="gap:8px;margin-bottom:6px"><b style="font-size:15px">${MNAME[selM]}</b><span class="sp"></span>
+      ${t?`<span class="lvl" style="color:${t.bc}">${t.n} ${t.div} · ${ord(r.p)}</span>`:'<span class="lvl muted">No data</span>'}</div>
+      ${contrib.length?contrib.map(k=>`<div class="row" style="gap:8px;font-size:13px"><span>${esc(LIFTS[k][0])}</span><span class="sp"></span><span class="muted mono">${HITS[k][selM]>=.8?'primary':'helps'} · ${ord(b[k].p)}</span></div>`).join(''):`<div class="muted" style="font-size:13px">Nothing logged for this yet. Try ${SUGGEST[selM]}.</div>`}
+     </div></div>
+   </div></div>`}
+function bindBody(b){const cv=$('#bodyCv');if(!cv)return;const mr=muscleRanks(b);
+  BODY.mount(cv,$('#bodyTip'),mr,{sel:selM,onPick:m=>{selM=m;render()},onHover:m=>all('.mrow',r=>r.classList.toggle('hl',r.dataset.m===m))});
+  all('.mrow',r=>r.onclick=()=>{selM=r.dataset.m;render()})}
 /* ===== badges ===== */
 function badges(b,bw,logs){const s=k=>b[k]?(LIFTS[k][2]==='bw'?b[k].s:b[k].s):0,lvlAny=i=>Object.entries(b).some(([k,x])=>levelOf(k,x.s,bw)>=i);
   const weeks=new Set(logs.map(l=>{const d=new Date(l.date+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}));
@@ -290,7 +462,7 @@ function badges(b,bw,logs){const s=k=>b[k]?(LIFTS[k][2]==='bw'?b[k].s:b[k].s):0,
   ]}
 
 /* ===== views ===== */
-let tab='rank',sel=null;
+let tab='rank',sel=null,ui={scope:'all'};
 function setTab(t){tab=t;render()}
 function render(){const v=$('#view');
   $('#nav').style.display=S.me?'':'none';all('#nav button',b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -343,6 +515,7 @@ rank(){const bw=S.me.bw,b=bests(S.logs,bw),o=overall(b);
     </div>
     <div class="row" style="margin-top:16px"><button class="btn sm" id="shareBtn">Share my rank</button><button class="btn ghost sm" data-go="board">Compare with friends</button></div>
    </div></div>
+  ${scanSection(b,S.me.name)}
   <div class="grid g2">
    <div class="panel"><h3>${esc(LIFTS[sel][0])} · where you stand</h3>${bellChart(b[sel].p)}
      <p class="fine">Out of 100 male lifters at your bodyweight, you're stronger than about ${Math.round(b[sel].p)} on this lift.</p>${ladder(sel,b[sel],bw)}</div>
@@ -395,23 +568,40 @@ progress(){const bw=S.me.bw,lifts=[...new Set(S.logs.map(l=>l.lift))];if(!lifts.
     <div class="grid g2"><div><h3>Estimated max (${unit()})</h3>${lineChart(maxPts,{fmtY:v=>Math.round(v)})}</div><div><h3>Percentile</h3>${lineChart(pctPts,{fmtY:v=>ord(v),color:'#4fe3a1'})}</div></div></div>
    <div class="panel"><h3>Training calendar · 18 weeks</h3>${heatmap(S.logs)}</div>`},
 
-board(){const meRow=myCard();const rows=[...(S.friends||[]),...(meRow?[{...meRow,me:true}]:[])].map(f=>({...f,o:overallFromCard(f)})).filter(f=>f.o!=null).sort((a,b)=>b.o-a.o);
+board(){const mine=myCard(),global=!!BOARD.url;
+  if(global&&GLOBAL==null&&!GLOBAL_ERR)loadGlobal();
+  let src=global&&GLOBAL?GLOBAL.map(g=>({...g,me:g.pid===S.id})):[...(S.friends||[])];
+  if(mine&&!src.some(r=>r.me))src.push({...mine,me:true});
+  if(ui.scope==='friends'&&global&&GLOBAL){const fn=new Set((S.friends||[]).map(f=>f.n.toLowerCase()));src=src.filter(r=>r.me||fn.has(r.n.toLowerCase()))}
+  const rows=src.map(f=>({...f,o:overallFromCard(f)})).filter(f=>f.o!=null).sort((a,b)=>b.o-a.o);
   const liftCols=['bench-press','squat','deadlift','lat-pulldown'].filter(k=>rows.some(r=>r.l[k]));
-  return `<div class="banner"><div style="flex:1 1 260px"><b>How the board works:</b> send friends your link. When they open it they can add you, then make their own rank and send theirs back. Paste any friend's link below to add them.</div>
-    <button class="btn sm" id="shareBtn">Copy my link</button></div>
-   <div class="panel"><h2>Leaderboard</h2>
-    ${rows.length?`<div style="overflow:auto"><table><tr><th></th><th>Lifter</th><th>Rank</th><th class="num">Pct</th>${liftCols.map(k=>`<th class="num">${esc(LIFTS[k][0])}</th>`).join('')}<th></th></tr>
-     ${rows.map((r,i)=>{const t=tierOf(r.o);return `<tr class="${r.me?'me':''}"><td class="rk">${i+1}</td><td><b>${esc(r.n)}</b>${r.me?' <span class="muted">(you)</span>':''}<div class="muted mono" style="font-size:11px">${Math.round(r.bw)} lb BW</div></td>
+  const myPos=rows.findIndex(r=>r.me);
+  return `${global?'':`<div class="banner"><div style="flex:1 1 260px"><b>Friends board:</b> send your link; paste theirs below. The global board turns on soon.</div><button class="btn sm" id="shareBtn">Copy my link</button></div>`}
+   <div class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">${global?'Global leaderboard':'Leaderboard'}</h2><span class="sp"></span>
+     ${global?`<div class="seg" id="scope"><button data-s="all" class="${ui.scope!=='friends'?'on':''}">Everyone</button><button data-s="friends" class="${ui.scope==='friends'?'on':''}">Friends</button></div>`:''}</div>
+    ${myPos>=0?`<div class="muted" style="margin-bottom:10px">You're <b style="color:var(--ink)">#${myPos+1}</b> of ${rows.length}</div>`:''}
+    ${GLOBAL_ERR?`<div class="empty">${GLOBAL_ERR}</div>`:global&&GLOBAL==null?'<div class="empty">Loading…</div>':rows.length?`<div style="overflow:auto"><table><tr><th></th><th>Lifter</th><th>Rank</th><th class="num">Pct</th>${liftCols.map(k=>`<th class="num">${esc(LIFTS[k][0])}</th>`).join('')}<th></th></tr>
+     ${rows.map((r,i)=>{const t=tierOf(r.o);return `<tr class="${r.me?'me':''}"><td class="rk">${i+1}</td><td><a href="${linkFor(r)}" style="color:var(--ink);text-decoration:none"><b>${esc(r.n)}</b></a>${r.me?' <span class="muted">(you)</span>':''}<div class="muted mono" style="font-size:11px">${Math.round(r.bw)} lb BW</div></td>
       <td><span class="chip">${emblem(t,22).replace('class="emblem"','')} ${t.n} ${t.div}</span></td><td class="num">${ord(r.o)}</td>
       ${liftCols.map(k=>`<td class="num">${r.l[k]?ord(pctOf(k,r.l[k],r.bw)):'—'}</td>`).join('')}
-      <td>${r.me?'':`<button class="x" data-unfriend="${esc(r.n)}">✕</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="empty">No one here yet.</div>'}
-    <form class="row" id="addFriend" style="margin-top:14px"><label style="flex:1 1 260px">Friend's link<input name="link" placeholder="https://gym.amak.ca/#r=…" required></label><button class="btn ghost">Add</button></form>
-    <p class="fine">${BOARD.url?'Live board is on.':'Live shared board coming soon. Until then, links work like trading cards.'}</p></div>`},
+      <td>${r.me||global?'':`<button class="x" data-unfriend="${esc(r.n)}">✕</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="empty">No one here yet.</div>'}
+    ${global?`<label class="row" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px;text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--ink)"><input type="checkbox" id="pubBox" ${S.public?'checked':''} style="width:auto"> Show me on the global board</label>`:''}
+    <form class="row" id="addFriend" style="margin-top:14px"><label style="flex:1 1 260px">Add a friend by link<input name="link" placeholder="https://gym.amak.ca/#r=…" required></label><button class="btn ghost">Add</button></form>
+    <p class="fine">Tap a name to see their full rank and body scan.${global?' Friends tab shows only people you added by link.':''}</p></div>`},
 };
 
+/* ===== global board (Supabase) ===== */
+const sbH=()=>({apikey:BOARD.key,Authorization:'Bearer '+BOARD.key,'Content-Type':'application/json'});
+let pushT;
+function pushMe(){if(!BOARD.url||!S.me)return;clearTimeout(pushT);pushT=setTimeout(async()=>{const c=myCard();
+  try{await fetch(BOARD.url+'/rest/v1/rpc/submit_lifter',{method:'POST',headers:sbH(),body:JSON.stringify({p_pid:S.id,p_secret:S.secret,p_name:c.n,p_bw:c.bw,p_lifts:c.l,p_public:!!S.public})});GLOBAL=null;if(tab==='board')loadGlobal()}catch(e){}},600)}
+async function loadGlobal(){if(!BOARD.url)return;try{const r=await fetch(BOARD.url+'/rest/v1/leaderboard?select=pid,name,bw,lifts,updated_at&limit=1000',{headers:sbH()});
+  if(!r.ok)throw r.status;GLOBAL=(await r.json()).map(x=>({pid:x.pid,n:x.name,bw:+x.bw,l:x.lifts||{},t:(x.updated_at||'').slice(0,10)}));GLOBAL_ERR=null}catch(e){GLOBAL_ERR='Could not reach the board'}
+  if(tab==='board'&&!readShare())render()}
 /* ===== sharing (rank card in the URL, no server needed) ===== */
 function myCard(){if(!S.me)return null;const b=bests(S.logs,S.me.bw),l={};for(const k in b)l[k]=Math.round(b[k].s*10)/10;
   return {n:S.me.name,bw:Math.round(S.me.bw*10)/10,l,t:today()}}
+function cardBests(c){const b={};for(const k in c.l)if(LIFTS[k])b[k]={s:c.l[k],p:pctOf(k,c.l[k],c.bw)};return b}
 function overallFromCard(c){const b={};for(const k in c.l)if(LIFTS[k])b[k]={p:pctOf(k,c.l[k],c.bw)};return overall(b)}
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -426,12 +616,14 @@ function sharedView(c){const o=overallFromCard(c),t=o==null?TIERS[0]:tierOf(o),k
    <p class="tier" style="background:linear-gradient(90deg,${t.c[0]},${t.c[1]});-webkit-background-clip:text;background-clip:text;color:transparent">${o==null?'Unranked':t.n+' '+t.div}</p>
    ${o!=null?`<div class="big" style="margin-top:6px">Stronger than ${Math.round(o)}% of lifters</div>`:''}
    <div class="row" style="margin-top:16px">${S.me?`<button class="btn" id="addThem">Add ${esc(c.n)} to my board</button>`:`<button class="btn" id="startMe">Get my own rank →</button>`}<button class="btn ghost" id="closeShare">${S.me?'Back to mine':'Just looking'}</button></div></div></div>
+  ${scanSection(cardBests(c),c.n)}
   <div class="panel"><h3>${esc(c.n)}'s lifts</h3><div style="overflow:auto"><table><tr><th>Lift</th><th class="num">Est. max</th><th>Level</th><th class="num">Pct</th></tr>
    ${keys.map(k=>{const lv=levelOf(k,c.l[k],c.bw);return`<tr><td>${esc(LIFTS[k][0])}</td><td class="num">${Math.round(LIFTS[k][2]==='bw'?c.l[k]+c.bw:c.l[k])} lb</td><td><span class="lvl" style="color:${LCOL[Math.max(0,lv)]}">${lv<0?'Untrained':LEVELS[lv]}</span></td><td class="num">${ord(pctOf(k,c.l[k],c.bw))}</td></tr>`}).join('')}</table></div></div>`}
 
 /* ===== bindings ===== */
 function clearHash(){history.replaceState(null,'',location.pathname)}
 function bind(){
+  if($('#bodyCv')){const sh=readShare();bindBody(sh?cardBests(sh):bests(S.logs,S.me.bw))}
   all('[data-go]',b=>b.onclick=()=>setTab(b.dataset.go));
   const mf=$('#meForm');if(mf)mf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(mf));
     S.me={name:d.name.trim(),unit:d.unit,bw:d.unit==='kg'?num(d.bw)*2.20462:num(d.bw)};save();tab='log';
@@ -449,6 +641,8 @@ function bind(){
     const text=t?`I'm ${t.n} ${t.div} on RANKED (stronger than ${Math.round(o)}% of lifters). Beat me:`:'Rank me on RANKED:';
     if(navigator.share){try{await navigator.share({title:'RANKED',text,url});return}catch(e){}}
     try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied')}catch(e){prompt('Copy your link:',url)}};
+  const sc=$('#scope');if(sc)sc.onclick=e=>{const v=e.target.dataset.s;if(v){ui.scope=v;render()}};
+  const pb=$('#pubBox');if(pb)pb.onchange=()=>{S.public=pb.checked;save();toast(S.public?'You\'re on the board':'Hidden from the board')};
   const af=$('#addFriend');if(af)af.onsubmit=e=>{e.preventDefault();const c=parseLink(af.link.value);if(!c)return toast("That link doesn't look right");
     if(S.me&&c.n.toLowerCase()===S.me.name.toLowerCase())return toast("That's you");addFriend(c);toast(`Added ${c.n}`);render()};
   all('[data-unfriend]',b=>b.onclick=()=>{S.friends=S.friends.filter(f=>f.n!==b.dataset.unfriend);save();render()});
